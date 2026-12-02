@@ -135,3 +135,44 @@
     var b=bar(); if (!b) return; var top=h.querySelector(".bs-eyetop"); if (top && top.nextSibling) h.insertBefore(b, top.nextSibling); else h.insertBefore(b, h.firstChild); }
   new MutationObserver(place).observe(document.documentElement, { childList:true, subtree:true });
 })();
+/* THE NAV BAR LIKE MIKE'S (Dec 2 2026, 7:28 AM, Anthony: "I do not like the nav bar. please make it like mike's").
+   The shell, its stylesheet and the bar settings now come straight from CompRes OS, so the bar works the same way:
+   Birdseye in the center is Home, More on the right with the Kcounty.Media button, the office rooms together on the left,
+   the laptop bar folds in three stages and swells under the mouse, it moves to any edge, and More's sections fold like blinds.
+   Each seat's rooms are picked for that seat and for the trade that is on (Restoration or the other three).
+   Hand-added after convert.py — keep it on a re-run. */
+(function(){ var B = window.BIRDSEYE; if (!B || !B.seats) return;
+  function mode(){ try { return window.Toolbelt.tradeMode(); } catch (e) { return "restoration"; } }
+  B.nav = Object.assign({}, B.nav || {}, { wide: true, wideCount: 11, phone: 3, moreOpen: false, moreFolded: true,
+    officeLeft: ["mail", "contacts", "calendar", "documents", "switchboard"] });
+  B.centerHome = true;
+  B.moreIcon = "icons/more-kcounty.svg";
+  B.homeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.6 11.1h2.6v9.4h5.3v-6h3v6h5.3v-9.4h2.6z"/></svg>';
+  if (!(B.rooms || []).some(function(r){ return r.k === "glance"; }))
+    B.rooms.unshift({ k: "glance", label: "At a Glance", short: "Glance", wing: "command", href: "dashboard.html#glance", icon: "icons/command-center.svg", glyph: "◎", blurb: "Everything in the shop on one screen." });
+  var SH = { equipment: "Equipment", timeclock: "Time Clock", records: "Records", switchboard: "Phones", fleetview: "Trucks", approvals: "Approvals" };
+  (B.rooms || []).forEach(function(r){ if (SH[r.k]) r.short = SH[r.k]; });
+  var RANK = {
+    house: {
+      owner:    ["dispatch", "switchboard", "money", "estimates", "calendar", "sign", "contacts", "records", "documents", "books", "fleetview", "hr", "approvals", "field"],
+      office:   ["switchboard", "dispatch", "estimates", "calendar", "sign", "contacts", "money", "records", "documents", "hr", "fleetview", "approvals"],
+      crewlead: ["dispatch", "timeclock", "field", "worksheets", "checkpoints", "truck", "calendar", "sign", "measure", "fleetview", "documents"],
+      tech:     ["field", "timeclock", "worksheets", "truck", "checkpoints", "measure", "calendar", "sign", "dispatch", "documents"] },
+    restoration: {
+      owner:    ["oncall", "dispatch", "drying", "claims", "money", "calendar", "sign", "contacts", "estimates", "equipment", "moldradon", "books", "records", "documents"],
+      office:   ["oncall", "switchboard", "claims", "estimates", "calendar", "sign", "contacts", "money", "dispatch", "records", "documents", "hr", "packout"],
+      crewlead: ["dispatch", "drying", "equipment", "timeclock", "field", "moldradon", "packout", "oncall", "calendar", "sign"],
+      tech:     ["field", "drying", "equipment", "timeclock", "moldradon", "packout", "oncall", "calendar", "sign"] } };
+  function order(sk){ var S = B.seats[sk], sees = S.sees, all = sees === "*";
+    var r = ["glance", "mail"].concat(RANK[mode() === "restoration" ? "restoration" : "house"][sk] || []);
+    return r.filter(function(k, i, a){ return a.indexOf(k) === i && (all || k === "glance" || sees.indexOf(k) >= 0) && (B.rooms || []).some(function(x){ return x.k === k; }); }); }
+  Object.keys(B.seats).forEach(function(sk){ var S = B.seats[sk];
+    if (Array.isArray(S.sees)) ["glance", "mail"].forEach(function(k){ if (S.sees.indexOf(k) < 0) S.sees.push(k); });   /* "always have mail", as on Mike's */
+    Object.defineProperty(S, "dock", { configurable: true, enumerable: true, get: function(){ return order(sk).slice(0, 3); } });
+    Object.defineProperty(S, "dockWide", { configurable: true, enumerable: true, get: function(){ return order(sk); } }); });
+  ["crewlead", "tech"].forEach(function(sk){ if (B.seats[sk]) B.seats[sk].officeLeft = ["mail", "calendar", "sign"]; });
+  /* More lists every room: any section a room names gets a heading */
+  B.wings = B.wings || [];
+  (B.rooms || []).forEach(function(r){ if (r.wing && !B.wings.some(function(w){ return w.k === r.wing; }))
+    B.wings.push({ k: r.wing, name: r.wing.replace(/-/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); }) }); });
+})();

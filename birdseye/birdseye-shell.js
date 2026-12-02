@@ -114,14 +114,14 @@
      paperworks alternate … anything that is a logo does not change"). A system with no choice saved wears C.iconDefault
      ("porcelain" unless its config says otherwise; "house" where the set is not drawn yet). Choosing House is saved as
      "house". C.iconKeep lists keys that never swap because they are logos (e.g. ["os-icon"] where the app icon is a mark). */
-  function iconDefault() { return C.iconDefault === undefined ? "porcelain" : (C.iconDefault || "house"); }
-  function iconSet() { var k = ls("birdseye:" + C.id + ":icons"); if (!k || !/^[a-z0-9-]+$/.test(k)) k = iconDefault(); return k !== "house" ? k : ""; }
+  function iconDefault() { var c = C || window.BIRDSEYE || {}; return c.iconDefault === undefined ? "porcelain" : (c.iconDefault || "house"); }   /* Nov 20 2026: the Skins room asks before the shell is mounted */
+  function iconSet() { var k = ls("birdseye:" + ((C || window.BIRDSEYE || {}).id) + ":icons"); if (!k || !/^[a-z0-9-]+$/.test(k)) k = iconDefault(); return k !== "house" ? k : ""; }
   /* THE PRODUCT'S OWN ICON IS HOUSE, ALWAYS (Anthony, Oct 26 2026: "if it says lil ninja on the app, its the house brand, but
      inside all the other apps that are not brands or products get porcelain … if it is a brand name or product room, that icon
      stays house"). The app's own icon and every product room (AE Connect, AIMOS, AE Comply, ESPO Cutlabs, Blastpack, Market
      Narc, ND OS) never swap, in any set; C.iconKeep adds more. */
   var KEEP = ["os-icon", "connect", "aimos", "comply", "cutlabs", "blastpack", "marketnarc", "ndos"];
-  function kept(k) { return KEEP.indexOf(k) >= 0 || (C.iconKeep || []).indexOf(k) >= 0; }
+  function kept(k) { if ((C.iconUnkeep || []).indexOf(k) >= 0) return false; return KEEP.indexOf(k) >= 0 || (C.iconKeep || []).indexOf(k) >= 0; }   /* C.iconUnkeep: a system can put a product room in its own set (Complete Restoration, Nov 21 2026) */
   function isrc(k, house) { var s = iconSet(); return s && house && !kept(k) ? ICONBASE + s + "/" + k + ".webp" : house; }
   function iimg(cls, k, house, extra) { var src = isrc(k, house); return '<img class="' + cls + '" src="' + attr(src) + '"' + (src !== house ? ' data-house="' + attr(house) + '"' : "") + (extra || "") + ' alt="">'; }
   BS.iconSet = function () { return iconSet() || "house"; };
@@ -201,6 +201,7 @@
     var t = document.getElementById("bsTwin"); if (t) { t.title = "Now: " + sk.name + " — tap for " + all[sk.twin].name; t.setAttribute("aria-label", sk.dark ? "Switch to the light twin" : "Switch to the dark twin"); }
   }
   BS.applySkin = applySkin;
+  BS.skinKey = skinKey;   /* the Skins room asks which skin is really on (Nov 21 2026: it said "The Studio" while the light Complete Restoration skin was on) */
   BS.setSkin = function (k) { ls("birdseye:" + C.id + ":skin", k); applySkin(); };
 
   /* ---------------- toast + modal ---------------- */
@@ -302,8 +303,9 @@
   BS.wideNow = wideNow;
   function dockRooms() {
     var s = seat(), wide = wideNow(), want = wide ? (navOpt("wideCount") || 10) : (navOpt("phone") || 2);
-    var out = seatRooms(wide ? (s.dockWide || s.dock) : s.dock, want), p = planRooms();
-    p.big.concat(p.small).forEach(function (k) { if (out.length < want && out.indexOf(k) < 0) out.push(k); });
+    var skip = wide ? [] : (s.phoneSkip || []);   /* rooms a seat keeps off its phone bar (they stay on More) */
+    var out = seatRooms(wide ? (s.dockWide || s.dock) : s.dock, want).filter(function (k) { return skip.indexOf(k) < 0; }), p = planRooms();
+    p.big.concat(p.small).forEach(function (k) { if (out.length < want && out.indexOf(k) < 0 && skip.indexOf(k) < 0) out.push(k); });
     if (wide) (C.rooms || []).forEach(function (r) { if (out.length < want && !r.hidden && canOpen(r.k) && out.indexOf(r.k) < 0) out.push(r.k); });
     return out.slice(0, want);
   }
@@ -313,36 +315,193 @@
     var on = (isHome && mode === "home") || (!isHome && active === k);
     var cls = (on ? "on" : "") + (String(short).length > 9 ? (on ? " " : "") + "bs-long" : "");  /* a long name sets a size smaller so the whole word shows */
     return '<a href="' + attr(hrefOf(k)) + '" data-k="' + attr(k) + '"' + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-current="page"' : "") + ">" +
-      (isHome ? GRID : icon(k, "bs-dic")) + "<span>" + esc(short) + "</span></a>";
+      (isHome ? (C.homeIcon || GRID) : icon(k, "bs-dic")) + "<span>" + esc(short) + "</span></a>";
   }
   function paintDock() {
     var two = dockRooms(), d = els.dock, half = Math.max(1, Math.ceil(two.length / 2));
-    var left = two.slice(0, half), right = two.slice(half);
-    while (right.length < left.length) right.push(null);
+    var left = two.slice(0, half), right = two.slice(half), ex = [];
+    var CH = !!C.centerHome;   /* THE CENTER IS HOME, called Birdseye, like Shield Point (Anthony, Nov 20 2026, 10:47 PM); no separate Home slot */
+    if (CH) { left = two.slice(0, 2); right = two.slice(2, 3); }
+    if (wideNow() && two.length > (CH ? 3 : 2)) {   /* the fold: the short bar's rooms beside Birdseye, the extras outside them */
+      var core = CH ? 3 : 2; ex = two.slice(core); var nR = Math.ceil(ex.length / 2);
+      if (CH) { left = ex.slice(nR).reverse().concat(two.slice(0, 2)); right = [two[2]].concat(ex.slice(0, nR)); }
+      /* THE OFFICE SIDE (Anthony, Nov 25 2026, 10:05 PM: "can you fit the compres office 2027 (the mail, the contacts, the calendar,
+         the documents, and phones) all together on one side"). nav.officeLeft lists those rooms from Birdseye outward; they all sit on
+         the left, everything else on the right in its usual order (Glance first). */
+      var OL = Array.isArray(seat().officeLeft) ? seat().officeLeft : navOpt("officeLeft");   /* a seat can opt out with officeLeft: [] */
+      if (CH && Array.isArray(OL) && OL.length) {
+        var lin = two.filter(function (k) { return OL.indexOf(k) >= 0; }).sort(function (a, b) { return OL.indexOf(a) - OL.indexOf(b); });
+        var rin = two.filter(function (k) { return OL.indexOf(k) < 0; });
+        /* BIRDSEYE IN THE MIDDLE (Nov 25 2026, 10:57 PM: "on office (and all of them) put birdseye in the middle"): the left side
+           carries one more room than the right, because More sits on the right; the right side's lowest rooms move to the far left. */
+        var wantL = Math.ceil(two.length / 2);
+        while (lin.length < wantL && rin.length > 2) lin.push(rin.pop());
+        left = lin.slice().reverse(); right = rin;
+      }
+      else { left = ex.slice(nR).reverse().concat([two[0]]); right = [two[1]].concat(ex.slice(0, nR)); }
+    }
+    if (!wideNow()) { if (CH) while (right.length + 1 < left.length) right.push(null); else while (right.length < left.length) right.push(null); }
     function slot(k) { return k ? dlink(k) : "<span></span>"; }
     d.classList.toggle("bs-wide", wideNow());
-    d.style.gridTemplateColumns = C.nav ? "repeat(" + (left.length + right.length + 3) + ",minmax(0,1fr))" : "";
-    d.innerHTML = '<span class="bs-glide" aria-hidden="true"></span>' + dlink("__home") + left.map(slot).join("") +
-      '<a href="' + attr(hrefOf("__glance")) + '" data-k="__glance" id="bsPrime" class="bs-prime' + (mode === "glance" ? " on" : "") + '" aria-label="Birdseye — everything at a glance"><img class="bs-pl" src="' + attr(C.brand.birdseyeIcon || "/icons/rooms/birdseye.png") + '" alt="' + esc(C.brand.short || C.brand.name) + '"><span>Birdseye</span></a>' +
-      right.map(slot).join("") + '<button type="button" id="bsMore" data-k="__more" aria-haspopup="dialog" aria-controls="bsSheet">' + MORE + "<span>More</span></button>";
+    d.classList.toggle("bs-many", !wideNow() && two.length >= 4);   /* seven slots on a phone: labels a size smaller so whole words show */
+    d.style.gridTemplateColumns = C.nav ? "repeat(" + (left.length + right.length + (C.centerHome ? 2 : 3)) + ",minmax(0,1fr))" : "";   /* centerHome has no Home slot */
+    var pk = CH ? "__home" : "__glance", pOn = CH ? mode === "home" : mode === "glance";
+    d.innerHTML = '<span class="bs-glide" aria-hidden="true"></span>' + (CH ? "" : dlink("__home")) + left.map(slot).join("") +
+      '<a href="' + attr(hrefOf(pk)) + '" data-k="' + pk + '" id="bsPrime" class="bs-prime' + (pOn ? " on" : "") + '"' + (pOn ? ' aria-current="page"' : "") + ' aria-label="' + (CH ? "Birdseye — home" : "Birdseye — everything at a glance") + '"><img class="bs-pl" src="' + attr(C.brand.birdseyeIcon || "/icons/rooms/birdseye.png") + '" alt="' + esc(C.brand.short || C.brand.name) + '"><span>Birdseye</span></a>' +
+      right.map(slot).join("") + '<button type="button" id="bsMore" data-k="__more" aria-haspopup="dialog" aria-controls="bsSheet">' + (C.moreIcon ? '<img class="bs-dic bs-moreic" src="' + attr(C.moreIcon) + '" alt="">' : MORE) + "<span>More</span></button>";
     d.querySelector("#bsMore").onclick = function () { openSheet(!els.sheet.classList.contains("up")); };
     var inDock = mode === "home" || ["__glance"].concat(two).indexOf(active) >= 0 || mode === "glance";
-    var tgt = mode === "home" ? d.querySelector('[data-k="__home"]') : mode === "glance" ? null : d.querySelector('[data-k="' + active + '"]');
-    if (!tgt && mode === "room") { tgt = d.querySelector('[data-k="__more"]'); if (tgt) tgt.classList.add("on"); }
+    var tgt = mode === "home" ? (CH ? null : d.querySelector('[data-k="__home"]')) : mode === "glance" ? (CH ? (d.querySelector('[data-k="glance"]') || d.querySelector('[data-k="__more"]')) : null) : d.querySelector('[data-k="' + active + '"]');
+    if (CH && mode === "glance" && tgt && tgt.getAttribute("data-k") === "__more") tgt.classList.add("on");
+    if (!tgt && mode === "room" && !(CH && mode === "home")) { tgt = d.querySelector('[data-k="__more"]'); if (tgt) tgt.classList.add("on"); }
+    if (CH && !wideNow()) {   /* the phone bar retracts too (Nov 20, 11:23 PM: "make that nav retractable"): every room folds into Birdseye */
+      Array.prototype.forEach.call(d.querySelectorAll(":scope > a, :scope > button"), function (a) { if (!a.classList.contains("bs-prime")) a.classList.add("bs-x"); });
+      var pb = document.createElement("button"); pb.type = "button"; pb.className = "bs-fold"; pb.setAttribute("data-k", "__fold");
+      d.appendChild(pb); d.classList.add("bs-pfold"); paintFold(); d.style.gridTemplateColumns = "";
+      pb.onclick = function () { setTuck(!tucked()); };
+    } else d.classList.remove("bs-pfold");
+    if (wideNow()) {   /* THE FOLD (Anthony, Nov 20 2026, 10:45 PM: "have it retractable to what it once was, instead of move have it
+         retract from both sides towards the center, stay in the center with fewer"). Folded: Home, Mail, Birdseye, the main room, More. */
+      ex.forEach(function (k) { var a = d.querySelector('[data-k="' + k + '"]'); if (a) a.classList.add("bs-x"); });
+      /* THE THREE FOLDS (Anthony, Nov 25 2026, lane "she's got the look": "fold in three stages, down one spot, down another spot,
+         down to just the birdseye view. default what we see now"). Open: every room. Fold once: the outer room on each side goes.
+         Fold twice: the short bar (the default, as it was). Fold three times: just Birdseye. Laptop only; the phone bar is unchanged. */
+      /* Nov 25 2026, 9:51 PM: "add two more rooms to each side of the nav on the desktop" — the laptop bar now carries eleven rooms,
+         so the extras sit in rings: ring 1 is the outermost room on each side. Each fold takes one ring away, the short bar stays
+         the default, and the last fold leaves just Birdseye. */
+      /* rings by position: on each side, the extra room farthest from Birdseye is ring 1 */
+      var lx = left.slice().reverse().filter(function (k) { return k && ex.indexOf(k) >= 0; }), rx = right.filter(function (k) { return k && ex.indexOf(k) >= 0; });
+      [lx, rx].forEach(function (side) { side.forEach(function (k, j) { var a = d.querySelector('[data-k="' + k + '"]'); if (a) a.setAttribute("data-ring", String(side.length - j)); }); });
+      d.setAttribute("data-rings", String(Math.max(lx.length, rx.length)));
+      Array.prototype.forEach.call(d.querySelectorAll(":scope > a, :scope > button"), function (a) { if (!a.classList.contains("bs-prime") && !a.classList.contains("bs-x")) a.classList.add("bs-xc"); });
+      var fb = document.createElement("span"); fb.className = "bs-fold bs-fold3"; fb.setAttribute("data-k", "__fold"); fb.setAttribute("role", "group"); fb.setAttribute("aria-label", "Fold the bar");
+      fb.innerHTML = '<button type="button" class="bs-fo" aria-label="Open the bar one spot" title="Open one spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></button>' +
+        '<button type="button" class="bs-fi" aria-label="Fold the bar one spot" title="Fold one spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l6 6-6 6M20 6l-6 6 6 6"/></svg></button>';
+      d.appendChild(fb); paintFold(); d.style.gridTemplateColumns = "";
+      var mv = document.createElement("span"); mv.className = "bs-move"; mv.setAttribute("role", "button"); mv.setAttribute("tabindex", "0");
+      mv.setAttribute("aria-label", "Move the bar: drag it to any edge, or click for the next edge"); mv.title = "Move the bar (drag, or click)";
+      mv.innerHTML = '<svg viewBox="0 0 10 18" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="3" r="1.6"/><circle cx="8" cy="3" r="1.6"/><circle cx="2" cy="9" r="1.6"/><circle cx="8" cy="9" r="1.6"/><circle cx="2" cy="15" r="1.6"/><circle cx="8" cy="15" r="1.6"/></g></svg><span>Move</span>';
+      mv.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setEdge(EDGES[(EDGES.indexOf(edgeNow()) + 1) % 4]); } });
+      d.insertBefore(mv, d.firstChild.nextSibling); gripWire(mv);
+      /* Nov 25 2026, 11:53 PM (Anthony): "when you make it all the way small, the next choice is to make it all the way big" —
+         from just Birdseye, Open goes straight to every room; otherwise it opens one spot. */
+      fb.querySelector(".bs-fo").onclick = function (e) { e.stopPropagation(); var L = level(); setLevel(L > rings() ? 0 : L - 1); };
+      fb.querySelector(".bs-fi").onclick = function (e) { e.stopPropagation(); setLevel(level() + 1); };
+    }
+    dockEdge();
     placeGlide(tgt);
     paintSheet();
+  }
+  /* THE BAR MOVES AND MAGNIFIES (Anthony, Nov 20 2026, Complete Restoration: "fix the nav bar. Look at Kcount.media...
+     the bar has more, and it also magnifies like an apple mac nav bar" and "it moves too"). On a laptop: drag the dots to
+     the top, bottom, left or right edge (it snaps there and the browser remembers); a plain click on the dots moves it to
+     the next edge. The icons swell under the mouse like the Mac dock. Phones keep the bottom bar, unchanged. */
+  var EDGES = ["bottom", "left", "top", "right"], EDGEKEY = "bs-dock-edge";
+  /* MOVING IS BACK (Anthony, Nov 25 2026, 10:17 PM: "I also want them to be able to move the nav bar. that should be on the opposite
+     end of the nav bar (this is for laptop only) as more"). Laptop: the Move handle at the left end; drag it to any edge, or click it to
+     step to the next edge. Phones keep the bottom bar. */
+  function edgeNow() { if (!wideNow()) return "bottom"; var v; try { v = localStorage.getItem(EDGEKEY); } catch (x) {} return EDGES.indexOf(v) >= 0 ? v : "bottom"; }
+  var TUCKKEY = "bs-dock-tuck";
+  function tkey() { return wideNow() ? TUCKKEY : TUCKKEY + "-phone"; }   /* laptop starts folded, phone starts open */
+  function tucked() { var v; try { v = localStorage.getItem(tkey()); } catch (x) {} if (v == null) v = wideNow() ? "1" : "0"; return v === "1"; }
+  /* laptop: the stages are counted from the default short bar. off 0 = the short bar (default, as it was); each negative step opens one
+     ring of rooms (one more on each side) up to every room; +1 = just Birdseye. Saved as "bs-dock-off" (was "bs-dock-level", 0..3 with 2 = default). */
+  /* Nov 25 2026, 10:17 PM: "I want their nav to be fully extended on the computer so that they can choose to retract" — every room
+     shows until someone folds it; their choice is remembered (new key, so everyone starts fully open once). */
+  var LVLKEY = "bs-dock-level", OFFKEY = "bs-dock-open1";
+  function rings() { var d = els.dock; return d ? (+d.getAttribute("data-rings") || 0) : 0; }
+  function offNow() { var v; try { v = localStorage.getItem(OFFKEY); } catch (x) {}
+    if (v == null || isNaN(+v)) v = -99;
+    return Math.max(-rings(), Math.min(1, +v)); }
+  function level() { return rings() + offNow(); }   /* 0 = every room … rings() = short bar … rings()+1 = just Birdseye */
+  function hiddenNow(el) { var d = els.dock; if (!el || !d) return false; if (el.classList.contains("bs-prime")) return false;
+    if (d.classList.contains("bs-tuck") && el.classList.contains("bs-x")) return true;
+    if (el.classList.contains("bs-gone")) return true;
+    return d.classList.contains("bs-l3") && el.classList.contains("bs-xc"); }
+  BS.dockHidden = hiddenNow;
+  function paintFold() { var d = els.dock, fb = d && d.querySelector(".bs-fold"); if (!fb) return;
+    if (fb.classList.contains("bs-fold3")) { var R = rings(), L = level();
+      d.classList.toggle("bs-tuck", L >= R); d.classList.toggle("bs-l3", L > R); d.classList.remove("bs-l1");
+      Array.prototype.forEach.call(d.querySelectorAll("[data-ring]"), function (a) { a.classList.toggle("bs-gone", L < R && +a.getAttribute("data-ring") <= L); });
+      /* keep Birdseye centered as rooms fold: empty pads on the shorter side (More counts on the right) */
+      Array.prototype.forEach.call(d.querySelectorAll(".bs-pad"), function (x) { x.remove(); });
+      if (L <= R) { var kids = Array.prototype.filter.call(d.children, function (e) { return e.matches("a,button") && !hiddenNow(e); }),
+          pi = kids.indexOf(d.querySelector(".bs-prime")), nl = pi, nr = kids.length - pi - 1, diff = nl - nr;
+        for (var z = 0; z < Math.abs(diff); z++) { var pad = document.createElement("span"); pad.className = "bs-pad"; pad.setAttribute("aria-hidden", "true");
+          var ref = kids.filter(function (e) { return !e.classList.contains("bs-prime") && e.id !== "bsMore"; })[0] || d.querySelector("#bsMore");
+          if (ref && window.getComputedStyle) { var cs = getComputedStyle(ref); pad.style.flex = "0 0 " + cs.flexBasis; pad.style.width = cs.width; pad.style.maxWidth = "none"; pad.style.height = "1px"; }
+          if (diff > 0) d.insertBefore(pad, d.querySelector("#bsMore").nextSibling); else d.insertBefore(pad, kids[0]); } }
+      var fo = fb.querySelector(".bs-fo"); fo.disabled = L <= 0; fo.title = L > R ? "Open all the way" : "Open one spot"; fo.setAttribute("aria-label", L > R ? "Open the bar all the way" : "Open the bar one spot"); fb.querySelector(".bs-fi").disabled = L > R; return; }
+    d.classList.remove("bs-l1", "bs-l3");
+    var t = tucked();
+    d.classList.toggle("bs-tuck", t);
+    fb.setAttribute("aria-label", t ? "Show more rooms on the bar" : "Fold the bar back to the short one"); fb.title = t ? "More rooms" : "Fold";
+    fb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (t ? '<path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/>' : '<path d="M4 6l6 6-6 6M20 6l-6 6 6 6"/>') + "</svg><span>" + (t ? "Open" : "Fold") + "</span>"; }
+  function reGlide() { var d = els.dock, on = d && d.querySelector("a.on:not(.bs-prime),button.on"); [0, 470].forEach(function (ms) { setTimeout(function () { placeGlide(on && !hiddenNow(on) ? on : null); }, ms); }); }
+  function setLevel(L) { var R = rings(); L = Math.max(0, Math.min(R + 1, L)); try { localStorage.setItem(OFFKEY, String(L - R)); localStorage.setItem(TUCKKEY, L >= R ? "1" : "0"); } catch (x) {} paintFold(); reGlide();
+    try { document.dispatchEvent(new CustomEvent("bs-dock-fold", { detail: { level: L } })); } catch (x) {} }
+  function setTuck(t) { try { localStorage.setItem(tkey(), t ? "1" : "0"); } catch (x) {} paintFold(); reGlide(); }
+  function dockEdge() {
+    var H = document.documentElement, e = edgeNow();
+    EDGES.forEach(function (k) { H.classList.remove("bs-dk-" + k); }); H.classList.add("bs-dk-" + e);
+    var top = document.querySelector(".bs-top"); H.style.setProperty("--bs-toph", (top ? top.offsetHeight : 0) + "px");
+  }
+  function setEdge(e) { try { localStorage.setItem(EDGEKEY, e); } catch (x) {} dockEdge(); var d = els.dock; if (d) { var on = d.querySelector("a.on,button.on"); placeGlide(on && !on.classList.contains("bs-prime") ? on : null); } }
+  BS.setDockEdge = setEdge;
+  function gripWire(g) {
+    var sx = null, sy, ox, oy, moved = false, d = els.dock;
+    g.addEventListener("pointerdown", function (ev) { if (!wideNow()) return; ev.preventDefault(); try { g.setPointerCapture(ev.pointerId); } catch (x) {}
+      var r = d.getBoundingClientRect(); sx = ev.clientX; sy = ev.clientY; ox = ev.clientX - r.left; oy = ev.clientY - r.top; moved = false; });
+    g.addEventListener("pointermove", function (ev) { if (sx == null) return; if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+      if (!moved) { moved = true; var r = d.getBoundingClientRect(); d.style.width = r.width + "px"; d.style.height = r.height + "px"; d.classList.add("bs-dragging"); }
+      d.style.left = (ev.clientX - ox) + "px"; d.style.top = (ev.clientY - oy) + "px"; });
+    function end(ev) { if (sx == null) return; sx = null; d.classList.remove("bs-dragging"); ["left", "top", "width", "height"].forEach(function (k) { d.style[k] = ""; });
+      if (!moved) { setEdge(EDGES[(EDGES.indexOf(edgeNow()) + 1) % 4]); return; }
+      var x = ev.clientX, y = ev.clientY, dist = { left: x, right: innerWidth - x, top: y, bottom: innerHeight - y };
+      setEdge(Object.keys(dist).sort(function (a, b) { return dist[a] - dist[b]; })[0]); }
+    g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+    g.addEventListener("click", function (ev) { ev.preventDefault(); });
+  }
+  function dockMag() {
+    var d = els.dock; if (!d || d.dataset.mag) return; d.dataset.mag = "1";
+    var fine = window.matchMedia ? window.matchMedia("(hover:hover) and (pointer:fine)") : { matches: false };
+    var MAX = 1.7, RANGE = 150, raf = 0, pt = null, base = null;
+    function items() { return Array.prototype.filter.call(d.children, function (e) { return e.matches("a,button") && !e.classList.contains("bs-fold") && !hiddenNow(e); }); }
+    function ic(it) { return it.querySelector(".bs-pl") || it.querySelector(".bs-dic") || it.querySelector("svg"); }
+    function vert() { var e = edgeNow(); return e === "left" || e === "right"; }
+    function clear(smooth) { items().forEach(function (it) { var i = ic(it); if (i) { i.style.transition = smooth ? "transform .18s ease" : ""; i.style.transform = ""; i.style.transformOrigin = ""; } }); d.classList.remove("bs-mag"); }
+    function measure() { clear(false); var v = vert();
+      base = { v: v, c: items().map(function (it) { var i = ic(it); if (!i) return null; var q = i.getBoundingClientRect(); return v ? q.top + q.height / 2 : q.left + q.width / 2; }) }; }
+    function paint() { raf = 0; if (!pt || !base) return; var its = items(); if (its.length !== base.c.length || base.v !== vert()) measure();
+      var p = base.v ? pt.y : pt.x, e = edgeNow(), origin = e === "top" ? "center top" : e === "left" ? "left center" : e === "right" ? "right center" : "center bottom";
+      d.classList.add("bs-mag");
+      its.forEach(function (it, n) { var i = ic(it), c = base.c[n]; if (!i || c == null) return;
+        var dd = Math.abs(p - c), sc = dd >= RANGE ? 1 : 1 + (((window.BirdseyeDock && window.BirdseyeDock.mag) || MAX) - 1) * Math.pow(Math.cos(dd / RANGE * Math.PI / 2), 2);
+        if (it.classList.contains("bs-prime")) sc = 1 + (sc - 1) * 0.45;   /* the big Birdseye button swells less, it is already large */
+        i.style.transition = "transform .06s linear"; i.style.transformOrigin = origin; i.style.transform = sc > 1.001 ? "scale(" + sc.toFixed(3) + ")" : ""; }); }
+    function ok(ev) { return fine.matches && wideNow() && ev.pointerType !== "touch" && !d.classList.contains("bs-dragging"); }
+    d.addEventListener("pointerenter", function (ev) { if (ok(ev)) measure(); });
+    d.addEventListener("pointermove", function (ev) { if (!ok(ev)) return; if (!base) measure(); pt = { x: ev.clientX, y: ev.clientY }; if (!raf) raf = requestAnimationFrame(paint); });
+    function out() { pt = null; base = null; if (raf) { cancelAnimationFrame(raf); raf = 0; } clear(true); }
+    d.addEventListener("pointerleave", out);
+    d.addEventListener("pointerdown", function (ev) { if (ev.target.closest && ev.target.closest(".bs-move")) out(); });
+    window.addEventListener("resize", function () { out(); dockEdge(); });
   }
   function placeGlide(el) {
     var g = els.dock && els.dock.querySelector(".bs-glide"); if (!g) return;
     if (!el) { g.style.opacity = "0"; return; }
-    requestAnimationFrame(function () { g.style.opacity = ""; g.style.width = el.offsetWidth + "px"; g.style.transform = "translateX(" + el.offsetLeft + "px)"; els.dock.classList.add("ready"); });
+    requestAnimationFrame(function () { g.style.opacity = "";
+      var e = edgeNow();
+      if (e === "left" || e === "right") { g.style.width = ""; g.style.height = el.offsetHeight + "px"; g.style.transform = "translateY(" + el.offsetTop + "px)"; }
+      else { g.style.height = ""; g.style.width = el.offsetWidth + "px"; g.style.transform = "translateX(" + el.offsetLeft + "px)"; }
+      els.dock.classList.add("ready"); });
   }
 
   /* More: rooms grouped by wing, collapsible, one open at a time, drag the grip down to close */
   var openWing = null;
   function paintSheet() {
     var cw = (room(active) || {}).wing;
-    openWing = cw || openWing || null;
+    openWing = navOpt("moreFolded") ? null : (cw || openWing || null);   /* nav.moreFolded: every section starts closed (Complete Restoration, Nov 21 2026) */
     var total = 0;
     var secs = (C.wings || []).map(function (w) {
       var rs = (C.rooms || []).filter(function (r) { return r.wing === w.k && canOpen(r.k) && !r.hidden; });
@@ -360,8 +519,8 @@
     }).join("");
     var s = els.sheet;
     s.innerHTML = '<div class="bs-grab" id="bsGrab"><span class="bs-grip"></span><h3>' + esc(houseName()) + " · " + esc(seat().label || "") + " · " + n(total, "room") + "</h3></div>" +
-      '<div class="bs-mscroll">' + secs + '<div class="bs-mfoot"><a href="' + attr(hrefOf("__glance")) + '">Birdseye</a><a href="' + attr(hrefOf("__home")) + '">Home</a><button type="button" id="bsSkins">Skins</button>' +
-      (C.brand.store ? '<a href="' + attr(C.brand.store) + '">The store ↗</a>' : "") + "</div></div>";
+      '<div class="bs-mscroll">' + secs + '<div class="bs-mfoot"><a href="' + attr(hrefOf("__home")) + '">Birdseye</a><a href="' + attr(hrefOf("__home")) + '">Home</a><button type="button" id="bsSkins">Skins</button>' +
+      (C.brand.portal ? '<a href="' + attr(C.brand.portal) + '">Portal</a>' : (C.brand.store ? '<a href="' + attr(C.brand.store) + '">The store ↗</a>' : "")) + "</div></div>";
     s.querySelectorAll(".bs-wh").forEach(function (b) {
       b.onclick = function () {
         var box = b.parentNode, was = box.classList.contains("open");
@@ -396,8 +555,9 @@
     function sw(k) { var s = all[k], v = s.v; return '<button type="button" class="bs-skin' + (k === cur ? " on" : "") + '" data-s="' + attr(k) + '" style="background:' + v.paper + ";color:" + v.ink + '"><span class="bs-skp"><i style="background:' + v.card + '"></i><i style="background:' + v.char + '"></i><i style="background:' + v.red + '"></i><i style="background:' + v.gold + '"></i></span><b>' + esc(s.name) + "</b><small>" + esc(s.note) + "</small></button>"; }
     var keys = Object.keys(all), light = keys.filter(function (k) { return !all[k].dark; }), dark = keys.filter(function (k) { return all[k].dark; });
     var tw = all[cur] && all[cur].twin && all[all[cur].twin] ? all[cur].twin : "";
-    modal("<h3>Look</h3><div id=\"bsIconSets\"><h4>Icons</h4><p class=\"bs-mut\">Loading the icon sets…</p></div>" + (tw ? "<button type=\"button\" class=\"bs-btn bs-twin\" id=\"bsTwinGo\">◐ Switch to " + esc(all[tw].name) + "</button>" : "") + "<h4>Colors</h4><p class=\"bs-mut\">" + keys.length + " color skins, each with a light or night twin.</p><h4>Light</h4><div class=\"bs-skins\">" + light.map(sw).join("") + "</div><h4>Dark</h4><div class=\"bs-skins\">" + dark.map(sw).join("") + "</div>", function (box) {
+    modal("<h3>Look</h3><div id=\"bsViewPick\"></div><div id=\"bsIconSets\"><h4>Icons</h4><p class=\"bs-mut\">Loading the icon sets…</p></div>" + (tw ? "<button type=\"button\" class=\"bs-btn bs-twin\" id=\"bsTwinGo\">◐ Switch to " + esc(all[tw].name) + "</button>" : "") + "<h4>Colors</h4><p class=\"bs-mut\">" + keys.length + " color skins, each with a light or night twin.</p><h4>Light</h4><div class=\"bs-skins\">" + light.map(sw).join("") + "</div><h4>Dark</h4><div class=\"bs-skins\">" + dark.map(sw).join("") + "</div>", function (box) {
       box.querySelectorAll("[data-s]").forEach(function (b) { b.onclick = function () { BS.setSkin(b.getAttribute("data-s")); toast(all[b.getAttribute("data-s")].name + " — on."); closeModal(); }; });
+      viewPicker(box.querySelector("#bsViewPick"));
       iconPicker(box.querySelector("#bsIconSets"));
       var tg = box.querySelector("#bsTwinGo"); if (tg) tg.onclick = function () { BS.setSkin(tw); toast(all[tw].name + " — on."); closeModal(); };
     });
@@ -406,6 +566,7 @@
   /* the icon skins — whole sets, one tap; House first */
   function iconPicker(el) {
     if (!el) return;
+    if (!C) { if (!window.BIRDSEYE) return; C = window.BIRDSEYE; }   /* the Skins room can ask before mount (Nov 20 2026) */
     BS.iconSets().then(function (j) {
       var dk = iconDefault(), all2 = [{ k: "house", name: "House", note: "the drawn library" }].concat((j && j.sets) || []), cur = BS.iconSet();
       var sets = all2.filter(function (s) { return s.k === dk; }).concat(all2.filter(function (s) { return s.k !== dk; }));
@@ -466,7 +627,9 @@
     var pr = planRooms(), s = seat();
     var cen = call(C.center, seat()) || {};
     if (!moneyOK(cen.big) || !moneyOK(cen.line)) cen = { big: "—", line: "" };
-    var center = '<a class="bs-cell bs-cc" href="' + attr(hrefOf("__glance")) + '" data-k="__glance"><img class="bs-lock" src="' + attr(C.brand.birdseyeIcon || "/icons/rooms/birdseye.png") + '" alt=""><b>Birdseye</b>' +
+    /* Anthony, Nov 21 2026, 6:13 PM: "At a glance is not Birdseye. The Birdseye screen is the main screen." This box opens At a
+       Glance, so it is called At a Glance and wears the Glance icon. */
+    var center = '<a class="bs-cell bs-cc" href="' + attr(hrefOf("__glance")) + '" data-k="__glance">' + (room("glance") ? icon("glance", "bs-lock") : '<img class="bs-lock" src="' + attr(C.brand.birdseyeIcon || "/icons/rooms/birdseye.png") + '" alt="">') + '<b>At a Glance</b>' +
       '<span class="bs-big' + (cen.tone ? " " + esc(cen.tone) : "") + '">' + esc(bad(cen.big) ? "—" : (cen.big == null ? "" : cen.big)) + "</span><i>" + esc(bad(cen.line) ? "" : (cen.line || "")) + "</i></a>";
     var cells = pr.big.map(cell); cells.splice(4, 0, center);
     var prime = s.prime ? '<a class="bs-act" id="bsAct" href="' + attr(s.prime.href || (s.prime.room ? hrefOf(s.prime.room) : "#")) + '">' + (s.prime.room ? icon(s.prime.room, "bs-ai") : "") + "<span>" + esc(s.prime.label) + "</span><em>›</em></a>" : "";
@@ -486,11 +649,104 @@
   }
   function needRow(x) { var can = x[2] && canOpen(x[2]); return "<" + (can ? 'a href="' + attr(hrefOf(x[2])) + '"' : "div") + ' class="bs-need"><span class="bs-pill ' + esc(x[0] || "warn") + '">' + (x[0] === "bad" ? "Now" : "Soon") + "</span><span>" + esc(x[1]) + "</span>" + (can ? "<b>›</b>" : "") + "</" + (can ? "a" : "div") + ">"; }
 
+  /* ---------------- THE DESKTOP VIEW (Anthony, Nov 26 2026, 12:27 PM) ----------------
+     "it should go as a 2nd view option. like a skin except different. it's like choosing between windows and mac."
+     "it all has to work at conversion" · "they should work the same way". Same rooms, same links, same numbers and the
+     same Needs you as the Birdseye floor plan, grouped exactly like More; only the layout changes. Each department is a
+     window hung on the spine: drag it by its title bar, – rolls it up, □ makes it full screen. Remembered per person and seat. */
+  /* "this is a laptop desktop only view" (Nov 26 2026, 12:30 PM): a phone always gets the Birdseye floor plan */
+  function bigScreen() { try { return matchMedia("(min-width:761px)").matches; } catch (e) { return true; } }
+  function viewKey() { return "plan"; }   /* Lookout is off in this system (Anthony, Dec 1 2026, 9:54 PM) */
+  BS.view = viewKey;
+  BS.setView = function () { ls("birdseye:" + C.id + ":view", "plan"); render(); };
+  function deskKey() { return "birdseye:" + C.id + ":desk:" + seatKey(); }
+  function deskState() { try { return JSON.parse(ls(deskKey()) || "{}") || {}; } catch (e) { return {}; } }
+  function deskSave(st) { ls(deskKey(), JSON.stringify(st)); }
+  function deskHTML() {
+    var s = seat(), st = deskState();
+    var wins = (C.wings || []).map(function (w) { return { w: w, rs: (C.rooms || []).filter(function (r) { return r.wing === w.k && canOpen(r.k) && !r.hidden; }) }; }).filter(function (x) { return x.rs.length; });
+    var half = Math.ceil(wins.length / 2), cols = Math.max(half, wins.length - half, 1);
+    function win(x, i) {
+      var w = x.w, o = st[w.k] || {}, up = i < half;
+      return '<section class="bs-win ' + (up ? "up" : "dn") + (o.shade ? " shade" : "") + (o.min ? " min" : "") + '" data-w="' + attr(w.k) + '" style="grid-row:' + (up ? 1 : 3) + ";grid-column:" + ((up ? i : i - half) + 1) +
+        (o.dx || o.dy ? ";transform:translate(" + (o.dx || 0) + "px," + (o.dy || 0) + "px)" : "") + '">' +
+        '<div class="bs-wbar">' + icon(x.rs[0].k, "bs-wico") + "<b>" + esc(w.name) + "</b><i>" + x.rs.length + '</i><span class="bs-wsp"></span>' +
+        '<button type="button" class="bs-wbtn" data-a="min" aria-label="Minimize ' + attr(w.name) + ' to the bottom bar" title="Minimize to the bottom bar">–</button>' +
+        '<button type="button" class="bs-wbtn" data-a="max" aria-label="Full screen ' + attr(w.name) + '" title="Full screen">□</button></div>' +
+        '<div class="bs-wrooms">' + x.rs.map(function (r) { var f = figure(r.k);
+          return '<a class="bs-wr" href="' + attr(hrefOf(r.k)) + '" data-k="' + attr(r.k) + '">' + icon(r.k, "bs-wri") + "<b>" + esc(label(r)) + "</b>" +
+            (f[0] !== "" || f[1] ? "<i>" + (f[0] !== "" ? "<em>" + esc(f[0]) + "</em> " : "") + esc(f[1] || "") + "</i>" : "") + "</a>"; }).join("") + "</div></section>";
+    }
+    var prime = s.prime ? '<a class="bs-act" id="bsAct" href="' + attr(s.prime.href || (s.prime.room ? hrefOf(s.prime.room) : "#")) + '">' + (s.prime.room ? icon(s.prime.room, "bs-ai") : "") + "<span>" + esc(s.prime.label) + "</span><em>›</em></a>" : "";
+    var html = '<div class="bs-home bs-deskhome" id="bsHome"><div class="bs-eyetop"><div class="bs-kick">' + esc(houseName()) + " · " + esc(s.label || "") + " · Lookout" + '</div><div class="bs-dl">' +
+      todayDate().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + '</div><button type="button" class="bs-deskreset" id="bsDeskReset">Put the windows back</button></div>' + prime +
+      '<div class="bs-desk" id="bsDesk" style="--cols:' + cols + '"><div class="bs-spine" aria-hidden="true"><span class="bs-pulse"></span><span class="bs-pulse b"></span></div>' +
+      '<button type="button" class="bs-hub" id="bsHub" title="Every room, by department" aria-label="Every room, by department"><img src="' + attr(C.brand.birdseyeIcon || C.brand.icon || "") + '" alt=""></button>' +
+      wins.map(win).join("") + "</div>";
+    var al = (call(C.needs, seat()) || []).filter(function (a) { return a && !bad(a[1]) && moneyOK(a[1]) && (!a[2] || canOpen(a[2])); });
+    html += '<section class="bs-card bs-needs"><h3>Needs you <span class="bs-pill ' + (al.length ? "warn" : "ok") + '">' + (al.length ? n(al.length, "item") : "clear") + "</span></h3>" +
+      (al.length ? al.slice(0, 6).map(needRow).join("") : '<p class="bs-mut">Nothing on your screen needs you.</p>') + "</section>";
+    if (legacyOK()) html += '<button type="button" class="bs-legt" id="bsLegT" aria-expanded="false"><span>' + esc(C.legacyBelow || "The full Command Center") + '</span><i class="bs-chev" aria-hidden="true"></i></button>';
+    return html + "</div>";
+  }
+  function wireDesk(v) {
+    var d = v.querySelector("#bsDesk"); if (!d) return;
+    /* "same colors on the window heading as the room and the icons" (Nov 26 2026, 12:28 PM): each window wears its
+       department's color, read from the same place More reads it (.bs-wing[data-w] --crw), so there is one source */
+    d.querySelectorAll(".bs-win").forEach(function (el) { var t = document.createElement("div"); t.className = "bs-wing"; t.setAttribute("data-w", el.getAttribute("data-w"));
+      t.style.cssText = "position:absolute;width:0;height:0;visibility:hidden"; document.body.appendChild(t);
+      var c = getComputedStyle(t).getPropertyValue("--crw").trim(); t.remove(); if (c) el.style.setProperty("--crw", c); });
+    var hub = v.querySelector("#bsHub"); if (hub) hub.onclick = function () { openSheet(true); };
+    var rs = v.querySelector("#bsDeskReset"); if (rs) rs.onclick = function () { ls(deskKey(), "{}"); render(); };
+    d.querySelectorAll(".bs-win").forEach(function (el) {
+      var k = el.getAttribute("data-w"), bar = el.querySelector(".bs-wbar");
+      function put(f) { var st = deskState(); st[k] = Object.assign(st[k] || {}, f); deskSave(st); }
+      function max(on) { el.classList.toggle("max", on); document.documentElement.classList.toggle("bs-deskmax", on); }
+      el.querySelector('[data-a="min"]').onclick = function () { max(false); el.classList.add("min"); el.classList.remove("shade"); put({ min: true, shade: false }); task(); };
+      el.querySelector('[data-a="max"]').onclick = function () { max(!el.classList.contains("max")); };
+      bar.ondblclick = function (e) { if (!e.target.closest("button")) max(!el.classList.contains("max")); };
+      var on = false, x0 = 0, y0 = 0, o = deskState()[k] || {}, dx = o.dx || 0, dy = o.dy || 0;
+      bar.addEventListener("pointerdown", function (e) { if (e.target.closest("button") || el.classList.contains("max") || !matchMedia("(min-width:761px)").matches) return;
+        on = true; x0 = e.clientX - dx; y0 = e.clientY - dy; el.classList.add("drag"); try { bar.setPointerCapture(e.pointerId); } catch (er) {} });
+      bar.addEventListener("pointermove", function (e) { if (!on) return; dx = Math.round(e.clientX - x0); dy = Math.round(e.clientY - y0); el.style.transform = "translate(" + dx + "px," + dy + "px)"; });
+      bar.addEventListener("pointerup", function () { if (!on) return; on = false; el.classList.remove("drag"); put({ dx: dx, dy: dy }); });
+    });
+    /* THE DESKTOP'S BOTTOM BAR (Anthony, Nov 27 2026: "bottom nav drops off when you switch to desktop ... the nav doesn't need to
+       be big and have icons, but maybe be a place to minimize ... birdseye is the middle"). A slim bar, no icons: every window by
+       name in its own color, Birdseye in the middle. A minimized window lives here; tap its name to bring it back. */
+    function task() {
+      var old = document.getElementById("bsTask"); if (old) old.remove();
+      var wins = [].slice.call(d.querySelectorAll(".bs-win")), half = Math.ceil(wins.length / 2), bar = document.createElement("nav");
+      bar.id = "bsTask"; bar.className = "bs-task"; bar.setAttribute("aria-label", "Windows");
+      function chip(el) { var b = el.querySelector(".bs-wbar b"), mn = el.classList.contains("min");
+        return '<button type="button" class="bs-tchip' + (mn ? " min" : "") + '" data-w="' + attr(el.getAttribute("data-w")) + '" style="--crw:' + attr(el.style.getPropertyValue("--crw") || "") + '" title="' + (mn ? "Bring it back" : "Go to this window") + '">' + esc(b ? b.textContent : "") + "</button>"; }
+      bar.innerHTML = '<div class="bs-tside">' + wins.slice(0, half).map(chip).join("") + '</div><a class="bs-thome" href="' + attr(hrefOf("dashboard")) + '" aria-label="Birdseye"><img src="' + attr(C.brand.birdseyeIcon || C.brand.icon || "") + '" alt=""><span>Birdseye</span></a><div class="bs-tside r">' +
+        wins.slice(half).map(chip).join("") + '<button type="button" class="bs-tchip more" id="bsTaskMore">More</button></div>';
+      document.body.appendChild(bar);
+      bar.querySelector("#bsTaskMore").onclick = function () { openSheet(true); };
+      bar.querySelectorAll(".bs-tchip[data-w]").forEach(function (c) { c.onclick = function () { var el = d.querySelector('.bs-win[data-w="' + c.getAttribute("data-w") + '"]'); if (!el) return;
+        if (el.classList.contains("min")) { el.classList.remove("min"); var st = deskState(), k = el.getAttribute("data-w"); st[k] = Object.assign(st[k] || {}, { min: false }); deskSave(st); task(); }
+        try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} el.classList.add("ping"); setTimeout(function () { el.classList.remove("ping"); }, 1400); }; });
+    }
+    task();
+    if (!wireDesk.esc) { wireDesk.esc = true; document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var m = document.querySelector(".bs-win.max"); if (m) { m.classList.remove("max"); document.documentElement.classList.remove("bs-deskmax"); } } }); }
+  }
+  /* the view switch, for the Look picker and the Skins room */
+  function viewPicker(el) {
+    if (!el) return; el.innerHTML = ""; return;   /* Lookout is off in this system: no View choice */
+    if (!bigScreen()) { el.innerHTML = '<p class="bs-mut">The Lookout view is for laptops and computers. On a phone you get Birdseye.</p>'; return; }
+    var cur = viewKey();
+    el.innerHTML = '<div class="bs-views">' + [["plan", "Birdseye", "The floor plan. Big tiles, At a Glance in the middle."], ["desktop", "Lookout", "Windows in three rows, one per department. Drag, minimize to the bottom bar, full screen."]].map(function (o) {
+      return '<button type="button" class="bs-vw' + (o[0] === cur ? " on" : "") + '" data-v="' + o[0] + '"><span class="bs-vpic bs-vpic-' + o[0] + '" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>' + o[1] + "</b><small>" + o[2] + "</small></button>"; }).join("") + "</div>";
+    el.querySelectorAll("[data-v]").forEach(function (b) { b.onclick = function () { BS.setView(b.getAttribute("data-v")); viewPicker(el); }; });
+  }
+  BS.viewPicker = viewPicker;
+
   /* ---------------- the raised Birdseye: at a glance ---------------- */
   function sec(t, body, right) { return '<section class="bs-gl"><h2>' + esc(t) + (right ? "<span>" + esc(right) + "</span>" : "") + "</h2>" + body + "</section>"; }
   function glanceHTML() {
     var s = seat(), g = call(C.glance, s) || {};
-    var html = '<div class="bs-page" id="bsGlance"><div class="bs-ghead"><div class="bs-kick">' + esc(houseName()) + ' · Birdseye</div><h1>Everything at a glance</h1>' +
+    var html = '<div class="bs-page" id="bsGlance"><div class="bs-ghead"><div class="bs-kick">' + esc(houseName()) + ' · At a Glance</div><h1>Everything at a glance</h1>' +
       '<p class="bs-dl">' + esc(todayDate().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }).toUpperCase() + " · " + String(s.label || "").toUpperCase()) + "</p>" +
       (g.lede && !bad(g.lede) && moneyOK(g.lede) ? '<p class="bs-lede">' + esc(g.lede) + "</p>" : "") + "</div>";
     var nums = (g.numbers || []).filter(function (x) { return x && !bad(x[0]) && (!x[3] || seesMoney()) && moneyOK(x[0]) && moneyOK(x[1]); }).slice(0, 4);
@@ -526,15 +782,18 @@
     var gate = mode === "home" ? (legacyOK() ? "toggle" : "shut") : (mode === "room" && active && !canOpen(active)) ? "shut" : "";
     mountEl.classList.toggle("bs-lg", !!gate); mountEl.classList.toggle("bs-lno", gate === "shut"); mountEl.classList.remove("bs-lopen");
     var v = document.createElement("div"); v.className = "bs-view bs-view-" + mode;
-    v.innerHTML = mode === "home" ? planHTML() : mode === "glance" ? glanceHTML() : kickHTML();
+    var dk = mode === "home" && viewKey() === "desktop";
+    v.innerHTML = mode === "home" ? (dk ? deskHTML() : planHTML()) : mode === "glance" ? glanceHTML() : kickHTML();
     mountEl.insertBefore(v, mountEl.firstChild);
+    document.documentElement.classList.toggle("bs-desktop", dk); if (!dk) { document.documentElement.classList.remove("bs-deskmax"); var ot = document.getElementById("bsTask"); if (ot) ot.remove(); }
+    if (dk) wireDesk(v);
     var lt = v.querySelector("#bsLegT");
     if (lt) lt.onclick = function () { var on = !mountEl.classList.contains("bs-lopen"); mountEl.classList.toggle("bs-lopen", on); lt.setAttribute("aria-expanded", on ? "true" : "false");
       if (on) setTimeout(function () { if (lt.scrollIntoView) lt.scrollIntoView({ block: "start", behavior: "smooth" }); }, 60); };
     var title = mode === "home" ? "Birdseye" : mode === "glance" ? "At a glance" : ((room(active) || {}).label || "");
     document.title = title + " · " + houseName() + " · " + C.brand.name;
   }
-  function paintAll() { paintHeader(); paintDock(); paintBack(); render(); if (els.drawer && C.helper) paintDrawer(); }
+  function paintAll() { paintHeader(); paintDock(); dockMag(); paintBack(); render(); if (els.drawer && C.helper) paintDrawer(); }
   BS.refresh = paintAll;
 
   /* ---------------- public: mount ---------------- */
@@ -592,3 +851,6 @@
     watchSpelling();
   };
 })();
+
+/* DOCK SETTINGS (Anthony, Nov 27 2026, 5:09 PM): size, magnification, auto hide, open dots and recent rooms live in ae-dock-prefs.js beside this file. */
+;(function () { var s = document.currentScript && document.currentScript.src; if (!s || window.BirdseyeDock) return; var e = document.createElement("script"); e.src = s.replace(/birdseye-shell\.js.*$/, "ae-dock-prefs.js?v=4"); document.head.appendChild(e); })();
