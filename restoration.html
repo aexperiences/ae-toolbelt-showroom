@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toolbelt OS — Restoration, on Lookout</title>
+<meta name="description" content="Walk through Toolbelt OS for a water, mold and fire restoration shop: the 24-hour line, dispatch, the daily drying log, drying equipment, the claim packet, mold and radon, and contents pack-out, all on one Lookout screen. A live showroom with a made-up sample shop. An Accelerated Operating System by Accelerated Experiences LLC.">
+<meta property="og:title" content="Toolbelt OS for restoration — the live showroom">
+<meta property="og:description" content="The whole restoration job on one screen: first call to certificate of completion. Click any room and use it. Made-up sample shop, no sign-in.">
+<meta property="og:image" content="https://aexperiences.studio/apps/toolbelt/Toolbelt_OS.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="Toolbelt_OS.png">
+<link rel="apple-touch-icon" href="Toolbelt_OS.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eef2f6; --card:#ffffff; --ink:#141c24; --ink2:#44515e; --muted:#6b7886; --rule:#d9e0e7;
+    --water:#2f6fb5; --water-soft:#e6eff9; --warn:#b5531f; --warn-soft:#fbeee5; --ok:#2f7d4f; --ok-soft:#e6f3eb;
+    --topH:64px; --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+  body{min-height:100vh;overflow-x:hidden}
+  button{font-family:inherit;cursor:pointer}
+  img{display:block}
+
+  /* ---------- top bar ---------- */
+  .top{position:fixed;inset:0 0 auto 0;height:var(--topH);z-index:50;background:var(--card);border-bottom:1px solid var(--rule);
+       display:flex;align-items:center;gap:12px;padding:0 16px;padding-top:env(safe-area-inset-top)}
+  .top .mark{width:40px;height:40px;border-radius:10px}
+  .top .name{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .top .name b{font-size:16px;font-weight:700;white-space:nowrap}
+  .top .name span{font-size:12px;color:var(--muted);white-space:nowrap}
+  .top .view{margin-left:auto;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--water);
+       border:1px solid var(--water);border-radius:999px;padding:5px 12px;background:var(--water-soft)}
+  .top .reset{border:1px solid var(--rule);background:var(--card);color:var(--ink2);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
+  .top .reset:hover{border-color:var(--ink2)}
+  .top .aos{height:34px;width:auto}
+
+  main{padding:calc(var(--topH) + 14px) 16px 40px;max-width:1500px;margin:0 auto}
+
+  .note{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--water);border-radius:10px;padding:10px 14px;
+        font-size:14px;color:var(--ink2);margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .note b{color:var(--ink)}
+
+  /* ---------- the spine ---------- */
+  .spine{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 16px 16px;margin-bottom:14px}
+  .spine h2{margin:0 0 2px;font-size:17px}
+  .spine .sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
+  .track{position:relative;display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:8px;padding-top:58px}
+  .track::before{content:"";position:absolute;left:4%;right:4%;top:73px;height:4px;border-radius:2px;
+       background:linear-gradient(90deg,var(--water),#58a0d8)}
+  .stop{position:relative;background:none;border:0;padding:0;text-align:left;color:inherit}
+  .stop .dot{width:34px;height:34px;border-radius:50%;background:var(--card);border:3px solid var(--water);margin:0 auto 8px;
+       display:flex;align-items:center;justify-content:center;font:600 13px var(--mono);color:var(--water);position:relative;z-index:1}
+  .stop .lab{display:block;text-align:center;font-weight:700;font-size:13px;margin-bottom:6px;min-height:2.4em}
+  .stop .here{display:block;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:7px 8px;font-size:12px;line-height:1.35;color:var(--ink2);min-height:58px}
+  .stop .here b{color:var(--ink);display:block;font-size:12.5px}
+  .stop .here .flag{color:var(--warn);font-weight:600}
+  .stop .here .good{color:var(--ok);font-weight:600}
+  .stop:hover .here{border-color:var(--water)}
+  .stop.lit .dot{background:var(--water);color:#fff}
+  .rider{position:absolute;top:0;left:0;z-index:3;width:150px;background:var(--water);color:#fff;border:0;border-radius:10px;padding:7px 10px;
+       font-size:12px;line-height:1.3;text-align:left;box-shadow:0 6px 18px rgba(20,40,70,.22);transition:left .9s cubic-bezier(.5,0,.3,1)}
+  .rider b{display:block;font-size:12.5px}
+  .rider::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--water)}
+
+  /* ---------- the floor: windows left, app bar in the middle, windows right ---------- */
+  .floor{display:grid;grid-template-columns:minmax(0,1fr) 132px minmax(0,1fr);gap:14px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .mid{position:sticky;top:calc(var(--topH) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .logo{width:96px;height:96px;border-radius:22px;box-shadow:0 4px 14px rgba(20,40,70,.12)}
+  .rail{width:100%;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:6px}
+  .rail .rt{font:600 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:2px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;border-radius:10px;padding:6px 2px;color:var(--ink);font-size:12px;font-weight:600}
+  .app img{width:40px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--rule);padding:4px}
+  .app:hover{background:var(--water-soft)}
+
+  .win{background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 1px 2px rgba(20,40,70,.05);position:relative;min-width:0}
+  .win.lift{z-index:20;box-shadow:0 14px 40px rgba(20,40,70,.22)}
+  .win.moved{z-index:10}
+  .wh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--rule);touch-action:none;user-select:none}
+  .wh .wi{width:30px;height:30px;border-radius:8px;background:#fff;border:1px solid var(--rule);padding:3px;flex:none}
+  .wh h3{margin:0;font-size:15px;flex:1;min-width:0}
+  .wh .tag{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--water);background:var(--water-soft);border-radius:999px;padding:3px 8px;white-space:nowrap}
+  @media (min-width:1000px){ .wh{cursor:grab} .win.lift .wh{cursor:grabbing} }
+  .fold{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--rule);background:var(--card);color:var(--ink2);font-size:16px;line-height:1;
+        display:flex;align-items:center;justify-content:center;animation:pulse 2.4s ease-in-out infinite}
+  .fold:hover{border-color:var(--water);color:var(--water)}
+  .win.folded .fold{animation:pulseBig 1.8s ease-in-out infinite;border-color:var(--water);color:var(--water)}
+  .win.folded .fold span{transform:rotate(-90deg)}
+  .fold span{display:inline-block;transition:transform .2s}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @keyframes pulseBig{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+  @media (prefers-reduced-motion:reduce){ .fold,.win.folded .fold{animation:none} .rider{transition:none} }
+  .wb{padding:12px}
+  .win.folded .wb{display:none}
+  .win.folded .wh{border-bottom:0}
+
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:12px}
+  .num{background:var(--paper);border-radius:10px;padding:8px 10px}
+  .num b{display:block;font:600 22px var(--mono);line-height:1.1}
+  .num span{font-size:12px;color:var(--ink2)}
+  .num.warn b{color:var(--warn)} .num.ok b{color:var(--ok)}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+  .room{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:1px solid transparent;border-radius:10px;padding:8px 4px;
+        font-size:12px;font-weight:600;color:var(--ink);text-align:center;line-height:1.2}
+  .room img,.room .gl{width:44px;height:44px;border-radius:11px;background:#fff;border:1px solid var(--rule);padding:5px}
+  .room .gl{display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--water);padding:0}
+  .room:hover{border-color:var(--rule);background:var(--water-soft)}
+  .list{margin:0 0 12px;padding:0;list-style:none;font-size:13px}
+  .list li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--rule)}
+  .list li:first-child{border-top:0}
+  .list li b{flex:none}
+  .list .pill{margin-left:auto;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;white-space:nowrap;background:var(--paper);color:var(--ink2)}
+  .list .pill.warn{background:var(--warn-soft);color:var(--warn)} .list .pill.ok{background:var(--ok-soft);color:var(--ok)}
+  .win.wide .rooms{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+
+  /* ---------- pop-out ---------- */
+  .pop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 70px rgba(20,40,70,.3);
+       display:none;flex-direction:column;overflow:hidden}
+  .pop.open{display:flex}
+  .pbar{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--rule);background:var(--card);touch-action:none;user-select:none}
+  .pbar img{width:28px;height:28px;border-radius:7px;border:1px solid var(--rule);padding:3px;background:#fff}
+  .pbar b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pbar button{border:1px solid var(--rule);background:var(--card);border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+  .pbar button:hover{border-color:var(--ink2);color:var(--ink)}
+  .pbar .back{background:var(--water);border-color:var(--water);color:#fff}
+  .pbar .back:hover{color:#fff;filter:brightness(1.08)}
+  @media (min-width:1000px){ .pbar{cursor:move} }
+  .pop iframe{flex:1;border:0;width:100%;background:#fff}
+  .pop .loading{position:absolute;inset:48px 0 0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;background:#fff;pointer-events:none}
+  .shade{position:fixed;inset:var(--topH) 0 0 0;background:rgba(20,28,36,.18);z-index:55;display:none}
+  .shade.open{display:block}
+
+  footer{max-width:1500px;margin:0 auto;padding:6px 16px 40px;color:var(--muted);font-size:12.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  footer img{height:26px;width:auto}
+  footer a{color:var(--water)}
+
+  /* ---------- phone and narrow tablets: same pieces, one column ---------- */
+  @media (max-width:999px){
+    :root{--topH:58px}
+    .top{gap:9px;padding:0 10px}
+    .top .mark{width:36px;height:36px}
+    .top .name b{font-size:15px}
+    .top .aos,.top .reset{display:none}
+    main{padding:calc(var(--topH) + 10px) 10px 30px}
+    .track{grid-template-columns:repeat(7,150px);overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:6px}
+    .track::before{left:20px;right:auto;width:calc(7*150px + 6*8px - 40px)}
+    .stop{scroll-snap-align:start}
+    .floor{display:flex;flex-direction:column;gap:12px}
+    .mid{position:static;width:100%;flex-direction:row;align-items:stretch}
+    .logo{display:none}
+    .rail{flex-direction:row;overflow-x:auto;padding:8px;gap:2px}
+    .rail .rt{display:none}
+    .app{flex:1 0 64px}
+    .col{width:100%;gap:12px}
+    .pop{inset:var(--topH) 0 0 0 !important;width:auto !important;height:auto !important;border-radius:0;border:0;box-shadow:none}
+    .pbar .fs{display:none}
+  }
+  @media (max-width:420px){ .top .view{padding:4px 8px;font-size:11px} .top .name span{display:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img class="mark" src="Toolbelt_OS.png" alt="Toolbelt OS">
+  <div class="name"><b>Toolbelt OS · Restoration</b><span>An Accelerated Operating System</span></div>
+  <span class="view">Lookout</span>
+  <button class="reset" id="resetBtn" type="button">Put the windows back</button>
+  <img class="aos" src="birdseye/marks/aos-business.png" alt="Accelerated Operating Systems">
+</header>
+
+<main>
+  <div class="note"><b>Live showroom.</b> This is a made-up restoration shop in north Idaho. Every name, job and number is sample data. Open any room and use it; nothing you do here leaves your browser.</div>
+
+  <section class="spine" aria-label="The job, start to finish">
+    <h2>The job, start to finish</h2>
+    <p class="sub">Every restoration job runs this line. Here is where this week's sample jobs sit right now. Tap a stop to open the room that runs it.</p>
+    <div class="track" id="track"></div>
+  </section>
+
+  <div class="floor">
+    <div class="col" id="colL"></div>
+    <div class="mid">
+      <img class="logo" src="Toolbelt_OS.png" alt="Toolbelt OS">
+      <nav class="rail" id="rail" aria-label="Apps"><div class="rt">Apps</div></nav>
+    </div>
+    <div class="col" id="colR"></div>
+  </div>
+</main>
+
+<footer>
+  <img src="birdseye/marks/aos-business.png" alt="Accelerated Operating Systems">
+  <span>Toolbelt OS is one operating system with a module for each trade. Restoration is one of them. Made by Accelerated Experiences LLC.</span>
+  <a href="./">See the whole showroom</a>
+</footer>
+
+<div class="shade" id="shade"></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+  <div class="pbar" id="pbar">
+    <img id="popIcon" src="icons/command-center.svg" alt="">
+    <b id="popTitle">Room</b>
+    <button class="fs" id="fsBtn" type="button">Full screen</button>
+    <button class="back" id="closeBtn" type="button">Back to Lookout</button>
+  </div>
+  <div class="loading" id="popLoading">Opening the room…</div>
+  <iframe id="popFrame" title="Room" src="about:blank"></iframe>
+</div>
+
+<script src="toolbelt.js"></script>
+<script>
+(function(){
+  "use strict";
+  var S = window.Toolbelt;
+  var KEY = "tb-lookout-resto:";
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(KEY+k); if(v===null) localStorage.removeItem(KEY+k); else localStorage.setItem(KEY+k,v); }catch(e){ return null; } }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function el(html){ var d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstChild; }
+
+  /* The restoration module is on for this whole showroom visit, so every room opens in restoration. */
+  try{ if(S && S.tradeMode && S.tradeMode()!=="restoration") S.setTradeMode("restoration"); }catch(e){}
+
+  var book = {}; try{ book = S.db(); }catch(e){ book = {}; }
+  function tech(id){ try{ return id ? S.techName(id) : ""; }catch(e){ return ""; } }
+  function cust(id){ try{ var c=S.customerById(id); return c ? c.name : ""; }catch(e){ return ""; } }
+  function first(s){ return String(s||"").split(" ")[0]; }
+
+  /* ---------- rooms (every one is a real page in this showroom) ---------- */
+  var R = {
+    oncall:{ t:"24-Hour Line", h:"oncall.html", i:"icons/desk.svg" },
+    dispatch:{ t:"Dispatch & Board", h:"dispatch.html", i:"icons/schedule.svg" },
+    drying:{ t:"Drying Log", h:"drying.html", i:"icons/measure.svg" },
+    equipment:{ t:"Drying Equipment", h:"equipment.html", i:"icons/truck-stock.svg" },
+    claims:{ t:"Claim Packet", h:"claims.html", i:"icons/documents.svg" },
+    moldradon:{ t:"Mold & Radon", h:"moldradon.html", i:"icons/comply.svg" },
+    packout:{ t:"Contents Pack-out", h:"packout.html", i:"icons/records.svg" },
+    field:{ t:"Field & Proof", h:"field.html", i:"icons/checkin.svg" },
+    timeclock:{ t:"Time Clock", h:"timeclock.html", i:"icons/timeclock.svg" },
+    dashboard:{ t:"Command Center", h:"dashboard.html", i:"icons/command-center.svg" },
+    calendar:{ t:"Calendar", h:"calendar.html", i:"icons/calendar.svg" },
+    contacts:{ t:"Contacts", h:"contacts.html", i:"icons/families.svg" },
+    masterlist:{ t:"Master List", h:"masterlist.html", i:"icons/master-list.svg" },
+    records:{ t:"Hall of Records", h:"records.html", i:"icons/records.svg" },
+    approvals:{ t:"Approval Desk", h:"approvals.html", i:"icons/approvals.svg" },
+    connect:{ t:"Connect · Video", h:"connect.html", i:"icons/connect.svg" },
+    switchboard:{ t:"Switchboard · Phones", h:"switchboard.html", i:"icons/desk.svg" },
+    book:{ t:"Web Booking", h:"book.html", i:"icons/enroll.svg" },
+    mail:{ t:"Email", h:"mail.html", i:"icons/mail.svg" },
+    licences:{ t:"Licences & IICRC", h:"licences.html", i:"icons/law.svg" },
+    truck:{ t:"Truck Stock", h:"truck.html", i:"icons/truck-stock.svg" },
+    aimos:{ t:"Shop Stockroom", h:"aimos.html", i:"icons/aimos-supplies.svg" },
+    fleetview:{ t:"FleetView · Trucks", h:"fleetview.html", i:"icons/fleetview.svg" },
+    money:{ t:"Invoicing & Payroll", h:"money.html", i:"icons/payroll.svg" },
+    books:{ t:"Books & Metrics", h:"books.html", i:"icons/books.svg" },
+    estimates:{ t:"Estimates", h:"estimates.html", i:"icons/funnel.svg" },
+    measure:{ t:"Measure", h:"measure.html", i:"icons/measure.svg" },
+    reviews:{ t:"Reviews", h:"reviews.html", i:"icons/reviews.svg" },
+    referrals:{ t:"Referral CRM", h:"referrals.html", i:"icons/referral-crm.svg" },
+    table:{ t:"The Table", h:"table.html", i:"icons/connect.svg" },
+    portal:{ t:"Customer Portal", h:"portal.html", i:"icons/customer-portal.svg" },
+    recruiting:{ t:"Recruiting", h:"recruiting.html", i:"icons/hr.svg" },
+    sign:{ t:"e-Sign", h:"sign.html", i:"icons/docs.svg" },
+    documents:{ t:"Documents", h:"documents.html", i:"icons/documents.svg" },
+    law:{ t:"Law · Contracts", h:"law.html", i:"birdseye/icons/law-contracts.svg" },
+    trades:{ t:"Trade Switch", h:"trades.html", i:"icons/command-center.svg" },
+    hr:{ t:"HR · People", h:"hr.html", i:"birdseye/icons/hr.svg" },
+    it:{ t:"IT · System Health", h:"it.html", i:"birdseye/icons/it.svg" },
+    manual:{ t:"Owner's Manual", h:"manual.html", i:"birdseye/icons/manual.svg" }
+  };
+  function roomBtn(k){ var r=R[k]; return '<button class="room" type="button" data-room="'+k+'"><img src="'+r.i+'" alt="" loading="lazy">'+esc(r.t)+'</button>'; }
+
+  /* ---------- live numbers from the sample book ---------- */
+  var dry = (book.drylogs||[]), claims=(book.claims||[]), equip=(book.equipment||[]), mold=(book.mold||[]), radon=(book.radon||[]), pack=(book.packout||[]);
+  var oncall = book.oncall || {calls:[],rota:[]};
+  var jobs = []; try{ jobs = S.modeJobs(); }catch(e){}
+  var todayISO = ""; try{ todayISO = S.iso(S.TODAY); }catch(e){}
+  var dueToday = dry.filter(function(w){ try{ return S.dryDueToday(w); }catch(e){ return false; } });
+  var stillWet = dry.filter(function(w){ try{ return !S.dryIsDry(w); }catch(e){ return true; } });
+  var isDry = dry.filter(function(w){ try{ return S.dryIsDry(w); }catch(e){ return false; } });
+  var unitsOut = equip.filter(function(u){ return u.job; });
+  var unitsIn = equip.filter(function(u){ return !u.job && u.type!=="Moisture meter"; });
+  var claimsOpen = claims.filter(function(c){ return c.status!=="Paid" && c.status!=="Closed"; });
+  function missing(c){ var n=0; for(var k in (c.docs||{})) if(!c.docs[k]) n++; return n; }
+  var unassigned = jobs.filter(function(j){ return !j.techId && j.status==="OPEN"; });
+  var todays = jobs.filter(function(j){ return j.date===todayISO; });
+  var onCallNow = (oncall.rota||[]).filter(function(r){ return todayISO && r.from<=todayISO && r.to>=todayISO; })[0];
+  var lastCall = (oncall.calls||[])[0];
+
+  /* ---------- the spine ---------- */
+  var mod = (S && S.TRADE_MODS && S.TRADE_MODS.restoration) || {};
+  var stages = mod.stages || ["First call (24/7)","On site in hours","Extract & tear-out","Dry & read daily","Dry goal met","Rebuild","Certificate of completion"];
+  var extract = jobs.filter(function(j){ return /extraction|tear-out/i.test(j.task||"") && j.techId && j.date<=todayISO; }).sort(function(a,b){ return a.date<b.date?1:-1; })[0];
+  var emerg = unassigned.filter(function(j){ return /Emergency/i.test(j.type||""); })[0] || unassigned[0];
+  var certNext = claims.filter(function(c){ return missing(c)===1 && c.docs && !c.docs.cert; })[0];
+  var spine = [
+    { room:"oncall", body: lastCall ? '<b>'+esc(lastCall.caller)+'</b>'+esc(lastCall.what)+'. <span class="good">Called back in '+lastCall.called+' min.</span>' : 'No calls on the line.' },
+    { room:"dispatch", body: emerg ? '<b>'+esc(cust(emerg.customerId)||"New call")+'</b>'+esc((emerg.note||emerg.task||"").replace(/^UNASSIGNED\s*[—-]\s*/,""))+'. <span class="flag">Needs a tech.</span>' : 'Every call has a tech.' },
+    { room:"field", body: extract ? '<b>'+esc(cust(extract.customerId))+'</b>'+esc(extract.task)+'. '+esc(first(tech(extract.techId)))+' has it.' : 'Nothing being extracted.' },
+    { room:"drying", body: stillWet.length ? stillWet.map(function(w){ var d=0; try{ d=S.dryDay(w)+1; }catch(e){} return '<b>'+esc(w.customer)+', day '+d+'</b>'+(S.dryDueToday(w)?'<span class="flag">Reading due today.</span>':'<span class="good">Read today.</span>'); }).join("") : 'No wet jobs.' },
+    { room:"equipment", body: isDry.length ? isDry.map(function(w){ return '<b>'+esc(w.customer)+'</b><span class="good">Dry. Pull the equipment.</span>'; }).join("") : 'Not yet. <b>'+unitsOut.length+' units</b>still drying on site.' },
+    { room:"packout", body: pack.length ? '<b>'+esc(pack[0].customer)+'</b>Contents in '+esc(pack[0].storage.toLowerCase())+' while the rooms are rebuilt.' : 'Nothing in rebuild.' },
+    { room:"claims", body: certNext ? '<b>'+esc(certNext.customer)+'</b>Five of six papers in. <span class="flag">Certificate is the last one.</span>' : 'No claim ready to close.' }
+  ];
+  var track = document.getElementById("track");
+  spine.forEach(function(s,i){
+    track.appendChild(el('<button class="stop" type="button" data-room="'+s.room+'"><span class="dot">'+(i+1)+'</span><span class="lab">'+esc(stages[i]||"")+'</span><span class="here">'+s.body+'</span></button>'));
+  });
+  /* The card that travels the line: one sample job, stop to stop. */
+  var rideJob = dry.filter(function(w){ return /sump/i.test(w.loss); })[0] || dry[0];
+  var rider = el('<button class="rider" type="button" data-room="dispatch"><b>'+esc(rideJob ? rideJob.customer : "Sample job")+'</b><span id="riderTxt"></span></button>');
+  track.appendChild(rider);
+  var riderNotes = ["Call answered","Truck on the way","Water out, wet drywall cut","Reading the rooms each day","Dry goal met","Rebuilding","Certificate signed"];
+  var at = 0;
+  function moveRider(){
+    var stops = track.querySelectorAll(".stop"); if(!stops.length) return;
+    var s = stops[at], tr = track.getBoundingClientRect(), r = s.getBoundingClientRect();
+    rider.style.left = Math.max(0, (r.left - tr.left) + track.scrollLeft + r.width/2 - 75) + "px";
+    document.getElementById("riderTxt").textContent = riderNotes[at];
+    [].forEach.call(stops,function(x,j){ x.classList.toggle("lit", j<=at); });
+  }
+  function step(){ at = (at+1) % 7; moveRider(); if(window.innerWidth<1000){ var s=track.querySelectorAll(".stop")[at]; if(s && !track.matches(":hover")) track.scrollTo({left:Math.max(0,s.offsetLeft-20),behavior:"smooth"}); } }
+  moveRider(); var riderTimer = setInterval(step, 2600);
+  window.addEventListener("resize", moveRider);
+
+  /* ---------- the app bar in the middle ---------- */
+  var rail = document.getElementById("rail");
+  [["mail","Email"],["calendar","Calendar"],["contacts","Contacts"],["masterlist","Master List"],["records","Records"],["documents","Documents"],["switchboard","Phones"]].forEach(function(a){
+    rail.appendChild(el('<button class="app" type="button" data-room="'+a[0]+'"><img src="'+R[a[0]].i+'" alt="">'+esc(a[1])+'</button>'));
+  });
+
+  /* ---------- department windows ---------- */
+  function n(v,l,cls){ return '<div class="num'+(cls?' '+cls:'')+'"><b>'+v+'</b><span>'+esc(l)+'</span></div>'; }
+  var W = [
+    { id:"job", side:"L", wide:true, t:"The Job · Restoration", i:"icons/measure.svg", tag:"Module",
+      body: '<div class="nums">'+n(stillWet.length,"jobs drying now")+n(dueToday.length,"readings due today",dueToday.length?"warn":"ok")+n(unitsOut.length,"units on job sites")+n(claimsOpen.length,"claims open")+'</div>'+
+            '<ul class="list">'+ dry.map(function(w){ var due=false; try{ due=S.dryDueToday(w); }catch(e){} return '<li><b>'+esc(w.customer)+'</b><span>'+esc(w.loss)+'</span><span class="pill '+(due?'warn':'ok')+'">'+(due?'Reading due':'Read today')+'</span></li>'; }).join("") +'</ul>'+
+            '<div class="rooms">'+["oncall","dispatch","drying","equipment","claims","moldradon","packout","field","timeclock"].map(roomBtn).join("")+'</div>' },
+    { id:"front", side:"L", t:"Front Desk", i:"icons/desk.svg",
+      body: '<div class="nums">'+n(onCallNow?first(tech(onCallNow.who)):"—","on call tonight")+n((oncall.callbackMin||15)+" min","callback promise")+n((oncall.onsiteHrs||2)+" hrs","on site promise")+'</div>'+
+            '<div class="rooms">'+["switchboard","book","mail"].map(roomBtn).join("")+'</div>' },
+    { id:"trucks", side:"L", t:"The Trucks", i:"icons/fleetview.svg",
+      body: '<div class="nums">'+n(unitsIn.length,"drying units in the shop")+n((mod.licences||[]).length,"certifications tracked")+'</div>'+
+            '<div class="rooms">'+["licences","truck","aimos","fleetview"].map(roomBtn).join("")+'</div>' },
+    { id:"command", side:"R", t:"Command", i:"icons/command-center.svg",
+      body: '<div class="nums">'+n(todays.length,"restoration jobs today")+n(unassigned.length,"waiting on a tech",unassigned.length?"warn":"ok")+'</div>'+
+            '<div class="rooms">'+["dashboard","calendar","contacts","masterlist","records","approvals","connect"].map(roomBtn).join("")+'</div>' },
+    { id:"money", side:"R", t:"Money", i:"icons/payroll.svg",
+      body: '<p style="margin:0 0 10px;font-size:13px;color:var(--ink2)">'+esc(mod.money||"")+'</p>'+
+            '<ul class="list">'+claims.map(function(c){ var m=missing(c); return '<li><b>'+esc(c.customer)+'</b><span>'+esc(c.status)+'</span><span class="pill '+(m?'warn':'ok')+'">'+(m? m+' paper'+(m>1?'s':'')+' missing':'Packet complete')+'</span></li>'; }).join("")+'</ul>'+
+            '<div class="rooms">'+["money","books","claims"].map(roomBtn).join("")+'</div>' },
+    { id:"mold", side:"R", t:"Mold & Radon", i:"icons/comply.svg",
+      body: '<ul class="list">'+mold.map(function(m){ return '<li><b>'+esc(m.customer)+'</b><span>'+esc(m.where)+', '+m.sqft+' sq ft</span><span class="pill">'+esc(m.status)+'</span></li>'; }).join("")+
+            radon.map(function(r){ return '<li><b>'+esc(r.customer)+'</b><span>Radon '+r.level+' pCi/L</span><span class="pill '+(r.level>=4?'warn':'ok')+'">'+esc(r.status)+'</span></li>'; }).join("")+'</ul>'+
+            '<div class="rooms">'+["moldradon","measure"].map(roomBtn).join("")+'</div>' },
+    { id:"growth", side:"R", t:"Growth", i:"icons/funnel.svg",
+      body: '<div class="rooms">'+["estimates","referrals","table","reviews","portal","recruiting"].map(roomBtn).join("")+'</div>' },
+    { id:"paper", side:"L", t:"Paper", i:"icons/docs.svg",
+      body: '<div class="rooms">'+["sign","documents","law"].map(roomBtn).join("")+'</div>' },
+    { id:"house", side:"L", t:"The House", i:"icons/command-center.svg",
+      body: '<p style="margin:0 0 10px;font-size:13px;color:var(--ink2)">One operating system with a module for each trade. The Trade Switch turns restoration on next to HVAC, plumbing or electrical.</p>'+
+            '<div class="rooms">'+["trades","hr","it","manual"].map(roomBtn).join("")+'</div>' }
+  ];
+  var colL = document.getElementById("colL"), colR = document.getElementById("colR");
+  var seen = {L:0,R:0};
+  W.forEach(function(w){
+    var startOpen = seen[w.side]===0; seen[w.side]++;           /* the top window on each side starts open */
+    var saved = ls("fold:"+w.id);
+    var folded = saved==null ? !startOpen && w.id!=="money" : saved==="1";
+    var node = el('<section class="win'+(w.wide?' wide':'')+(folded?' folded':'')+'" data-win="'+w.id+'">'+
+      '<div class="wh"><img class="wi" src="'+w.i+'" alt=""><h3>'+esc(w.t)+'</h3>'+(w.tag?'<span class="tag">'+esc(w.tag)+'</span>':'')+
+      '<button class="fold" type="button" aria-label="Fold or open '+esc(w.t)+'"><span>▾</span></button></div>'+
+      '<div class="wb">'+w.body+'</div></section>');
+    (w.side==="L"?colL:colR).appendChild(node);
+  });
+
+  /* fold */
+  document.addEventListener("click", function(e){
+    var f = e.target.closest(".fold"); if(!f) return;
+    var win = f.closest(".win"); var on = !win.classList.contains("folded");
+    win.classList.toggle("folded", on); ls("fold:"+win.getAttribute("data-win"), on?"1":"0");
+  });
+
+  /* move windows (laptop): grab the title bar, the window lifts to the front */
+  var topZ = 20;
+  function applyPos(win){ var p = ls("pos:"+win.getAttribute("data-win")); if(p && window.innerWidth>=1000){ var a=p.split(","); win.style.transform="translate("+a[0]+"px,"+a[1]+"px)"; win.classList.add("moved"); } else { win.style.transform=""; win.classList.remove("moved"); } }
+  [].forEach.call(document.querySelectorAll(".win"), applyPos);
+  document.addEventListener("pointerdown", function(e){
+    var h = e.target.closest(".wh"); if(!h || e.target.closest("button") || window.innerWidth<1000) return;
+    var win = h.closest(".win"), id = win.getAttribute("data-win");
+    var p = (ls("pos:"+id)||"0,0").split(","), ox=+p[0], oy=+p[1], sx=e.clientX, sy=e.clientY;
+    win.classList.add("lift"); win.style.zIndex = ++topZ; h.setPointerCapture(e.pointerId);
+    var minY = (document.querySelector(".top").offsetHeight + 4);
+    function mv(ev){
+      var nx = ox + ev.clientX - sx, ny = oy + ev.clientY - sy;
+      win.style.transform = "translate("+nx+"px,"+ny+"px)";
+      var rr = win.getBoundingClientRect(); if(rr.top < minY){ ny += (minY - rr.top); win.style.transform="translate("+nx+"px,"+ny+"px)"; }
+      win._p = nx+","+ny;
+    }
+    function up(){ h.removeEventListener("pointermove",mv); h.removeEventListener("pointerup",up); h.removeEventListener("pointercancel",up);
+      win.classList.remove("lift"); if(win._p){ ls("pos:"+id, win._p); win.classList.add("moved"); } }
+    h.addEventListener("pointermove",mv); h.addEventListener("pointerup",up); h.addEventListener("pointercancel",up);
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    [].forEach.call(document.querySelectorAll(".win"), function(win){ var id=win.getAttribute("data-win"); ls("pos:"+id,null); ls("fold:"+id,null); win.style.transform=""; win.style.zIndex=""; win.classList.remove("moved"); });
+    location.reload();
+  });
+  window.addEventListener("resize", function(){ [].forEach.call(document.querySelectorAll(".win"), applyPos); });
+
+  /* ---------- the pop-out: every room opens here ---------- */
+  var pop = document.getElementById("pop"), shade = document.getElementById("shade"), frame = document.getElementById("popFrame"), pbar = document.getElementById("pbar");
+  var loading = document.getElementById("popLoading"), fsBtn = document.getElementById("fsBtn");
+  var full = false, pos = null;
+  var HIDE = "#bsTop,.bs-top,.bs-dock,.bs-tail,.brian,.mobilebar,.man-fab,.ribbon{display:none!important}"+
+             "html.bs-on body,body{padding-top:0!important;margin-top:0!important}"+
+             ".app,.bs-app,main{margin-top:0!important}";
+  function topH(){ return document.querySelector(".top").offsetHeight; }
+  function place(){
+    if(window.innerWidth<1000){ pop.style.left=pop.style.top=pop.style.width=pop.style.height=""; return; }
+    var T = topH(), vw = window.innerWidth, vh = window.innerHeight;
+    if(full){ pop.style.left="0px"; pop.style.top=T+"px"; pop.style.width=vw+"px"; pop.style.height=(vh-T)+"px"; pop.style.borderRadius="0"; return; }
+    pop.style.borderRadius="";
+    var w = Math.min(1100, vw-60), h = Math.min(vh-T-40, 820);
+    if(!pos) pos = { x: Math.round((vw-w)/2), y: T+12 };
+    pos.x = Math.max(0, Math.min(pos.x, vw-120)); pos.y = Math.max(T+4, Math.min(pos.y, vh-60));
+    pop.style.left=pos.x+"px"; pop.style.top=pos.y+"px"; pop.style.width=w+"px"; pop.style.height=h+"px";
+  }
+  function openRoom(k){
+    var r = R[k]; if(!r) return;
+    document.getElementById("popTitle").textContent = r.t;
+    document.getElementById("popIcon").src = r.i;
+    loading.style.display = "flex";
+    frame.src = r.h;
+    pos = null; full = false; fsBtn.textContent = "Full screen";
+    pop.classList.add("open"); shade.classList.add("open"); place();
+    document.body.style.overflow = window.innerWidth<1000 ? "hidden" : "";
+    document.getElementById("closeBtn").focus();
+  }
+  function closeRoom(){ pop.classList.remove("open"); shade.classList.remove("open"); frame.src="about:blank"; document.body.style.overflow=""; }
+  frame.addEventListener("load", function(){
+    if(frame.src.indexOf("about:blank")>=0) return;
+    try{
+      var d = frame.contentDocument;
+      if(d && !d.getElementById("lookoutHide")){ var s=d.createElement("style"); s.id="lookoutHide"; s.textContent=HIDE; (d.head||d.documentElement).appendChild(s); }
+      /* links inside a room that leave the showroom open in a new tab */
+      d.addEventListener("click", function(ev){ var a=ev.target.closest && ev.target.closest("a[href]"); if(a && a.host && a.host!==location.host){ a.target="_blank"; a.rel="noopener"; } }, true);
+    }catch(e){}
+    loading.style.display = "none";
+  });
+  fsBtn.addEventListener("click", function(){ full=!full; fsBtn.textContent = full ? "Window" : "Full screen"; place(); });
+  document.getElementById("closeBtn").addEventListener("click", closeRoom);
+  shade.addEventListener("click", closeRoom);
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && pop.classList.contains("open")) closeRoom(); });
+  window.addEventListener("resize", function(){ if(pop.classList.contains("open")) place(); });
+  /* move the pop-out by its bar, always under the top bar */
+  pbar.addEventListener("pointerdown", function(e){
+    if(e.target.closest("button") || full || window.innerWidth<1000) return;
+    var sx=e.clientX, sy=e.clientY, ox=pos.x, oy=pos.y; pbar.setPointerCapture(e.pointerId);
+    frame.style.pointerEvents="none";
+    function mv(ev){ pos.x = ox + ev.clientX - sx; pos.y = oy + ev.clientY - sy; place(); }
+    function up(){ frame.style.pointerEvents=""; pbar.removeEventListener("pointermove",mv); pbar.removeEventListener("pointerup",up); pbar.removeEventListener("pointercancel",up); }
+    pbar.addEventListener("pointermove",mv); pbar.addEventListener("pointerup",up); pbar.addEventListener("pointercancel",up);
+  });
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("[data-room]"); if(!b || b.closest(".pop")) return;
+    openRoom(b.getAttribute("data-room"));
+  });
+})();
+</script>
+</body>
+</html>
