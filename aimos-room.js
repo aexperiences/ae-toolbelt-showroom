@@ -1,6 +1,6 @@
 /* AIMOS ROOM — the stockroom, inside a vertical operating system.  Accelerated Experiences LLC · Oct 18 2026.
    Anthony, Oct 18 2026: put AIMOS in the five systems that live off a shelf (Toolbelt, Steak n Eggs, Smiley,
-   Stay@Home, Sleeves). This is the showroom form of AIMOS (aexperiences.studio/apps/aimos/): the same moves —
+   Stay@Home, Sleeves). This is the showroom form of AIMOS (aexpos.com/apps/aimos/): the same moves —
    find a supply, Pull −, Restock +, Set count, see what is low before it runs out, draft the reorder — on the
    trade's own sample shelf. The real stockroom (team join code, scan labels, Roz) is one tap away.
 
@@ -13,7 +13,7 @@
   var C = window.AIMOS_ROOM || {};
   var E = window[C.engine];
   var KEY = "aimos-room:" + (C.os || "os");
-  var APP = "https://aexperiences.studio/apps/aimos/";
+  var APP = "https://aexpos.com/apps/aimos/";
   var UNITS = ["each", "box", "case", "pack", "bottle", "roll", "bag", "pair", "kit", "tube", "spool", "jar"];
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function now() { return Date.now(); }

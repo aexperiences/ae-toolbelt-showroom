@@ -1,4 +1,4 @@
-/* AE ORG — the Agent Org Command Center, built like the mothership (aexperiences.studio/org.html), for every
+/* AE ORG — the Agent Org Command Center, built like the mothership (aexpos.com/org.html), for every
    Accelerated Operating System.  Accelerated Experiences LLC · Oct 19 2026.
 
    Anthony, Oct 19 2026: "what's the deal with the agent org not being usable?" → "I want them built like mine" →

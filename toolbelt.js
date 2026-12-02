@@ -1476,7 +1476,7 @@
      sharing, the phone's GPS position goes to the fleet's row on the AE server and this map reads
      it back. A truck with a live phone shows where the phone really is; a truck without one keeps
      its sample position, and the map says which is which. */
-  var TRACK_API = (typeof location!=="undefined" && /(^|\.)aexperiences\.studio$/.test(location.hostname)) ? "/api/os-track" : "https://aexperiences.studio/api/os-track";
+  var TRACK_API = (typeof location!=="undefined" && /(^|\.)(?:aexperiences\.studio|aexpos\.com)$/.test(location.hostname)) ? "/api/os-track" : "https://aexpos.com/api/os-track";
   var LIVE = {}, LIVE_AT = 0, LIVE_ERR = "";
   function trackOn(){ var t=db().track; return !!(t && t.key); }
   function trackKey(){ var t=db().track; return t && t.key ? t.key : ""; }
@@ -1596,7 +1596,7 @@
      by hand. Spoken input and read-back use the phone's own speech, where
      the browser has it.
      ==================================================================== */
-  var HELP_API = (typeof location!=="undefined" && /(^|\.)aexperiences\.studio$/.test(location.hostname)) ? "/api/os-helper" : "https://aexperiences.studio/api/os-helper";
+  var HELP_API = (typeof location!=="undefined" && /(^|\.)(?:aexperiences\.studio|aexpos\.com)$/.test(location.hostname)) ? "/api/os-helper" : "https://aexpos.com/api/os-helper";
   function brianBook(){ var d=db(), today=iso(TODAY), money=seesMoney();
     var jobs=(d.jobs||[]).filter(function(j){ return j.date>=iso(addDays(TODAY,-1)) && j.date<=iso(addDays(TODAY,7)); }).slice(0,80).map(function(j){
       var c=customerById(j.customerId)||{}; return { id:j.id, date:j.date, start:j.start, task:j.task, trade:j.trade, customer:c.name, customerId:j.customerId, techId:j.techId||null, tech:j.techId?(techById(j.techId)||{}).name:null, status:j.status }; });
@@ -1746,7 +1746,7 @@
      hours. Every dollar is worked out here from the shop's own costs, markup
      and labor rate; the AI never names a price. The office edits and decides.
      ==================================================================== */
-  var AI_API = (typeof location!=="undefined" && /(^|\.)aexperiences\.studio$/.test(location.hostname)) ? "/api/os-estimate-ai" : "https://aexperiences.studio/api/os-estimate-ai";
+  var AI_API = (typeof location!=="undefined" && /(^|\.)(?:aexperiences\.studio|aexpos\.com)$/.test(location.hostname)) ? "/api/os-estimate-ai" : "https://aexpos.com/api/os-estimate-ai";
   function techCostPerHr(){ var ts=db().techs||[], n=0, t=0; ts.forEach(function(x){ if(Number(x.payRate)){ t+=Number(x.payRate); n++; } });
     return n ? (t/n)*(1+RATES.burdenPct) : 0; }
   function priceDraft(draft){ var parts=db().parts||[], lines=[], pc=0;

@@ -124,7 +124,7 @@
       var roomHits = !q ? [] : rooms.filter(function (r) { return words.some(function (w) { return (r.label + " " + (r.blurb || "")).toLowerCase().indexOf(w) > -1; }); });
       root.innerHTML = head('<div class="ar-by">' + plural(arts.length, "article") + ' · ' + plural(rooms.length, "room") + ' · support by <b>Accelerated Experiences LLC</b></div>') +
         '<div class="ar-ask"><input id="arQ" type="search" autocomplete="off" placeholder="' + esc(SEED.ask || "Ask it anything — how do I…") + '" value="' + esc(ROOMS.manual.q || "") + '"><span>' + (q ? plural(hits.length + roomHits.length, "answer") : "Type a question. It searches every article and every room.") + '</span></div>' +
-        (q && !hits.length && !roomHits.length ? card("No answer yet", '<p class="ar-note">Nothing in the manual matches. Write to <b>ae@aexperiences.studio</b> and a person answers — the question becomes the next article.</p>') : "") +
+        (q && !hits.length && !roomHits.length ? card("No answer yet", '<p class="ar-note">Nothing in the manual matches. Write to <b>ae@aexpos.com</b> and a person answers — the question becomes the next article.</p>') : "") +
         (roomHits.length ? card("Rooms that do that", roomHits.map(function (r) { return '<a class="ar-row" href="' + esc(r.href) + '"><span class="ar-x"><b>' + esc(r.label) + '</b><small>' + esc(r.blurb || "") + '</small></span><span class="ar-go">Open ›</span></a>'; }).join("")) : "") +
         card(q ? "Answers" : "Start here", hits.slice(0, q ? 12 : 60).map(function (a, i) {
           var open = q ? i < 2 : false, done = D.read.indexOf(a.t) > -1;
@@ -134,8 +134,8 @@
           var rs = rooms.filter(function (r) { return r.wing === w.k; }); if (!rs.length) return "";
           return '<h3 class="ar-wing">' + esc(w.name) + '</h3>' + rs.map(function (r) { return '<a class="ar-row" href="' + esc(r.href) + '"><img class="ar-ric" src="' + esc(r.icon) + '" alt="" loading="lazy"><span class="ar-x"><b>' + esc(r.label) + '</b><small>' + esc(r.blurb || "Open the room to see it.") + '</small></span><span class="ar-go">›</span></a>'; }).join("");
         }).join("")) : "") +
-        card("Talk to a person", '<p class="ar-note">The manual is the fast answer. A person is the right one for billing, a bug, or anything about your data. Write <b>ae@aexperiences.studio</b> — it reaches Accelerated Experiences LLC directly.</p>' +
-          '<div class="ar-two"><a class="ar-btn ar-pri" href="mailto:ae@aexperiences.studio?subject=' + encodeURIComponent((B && B.brand ? B.brand.name : "OS") + " question") + '">Email support</a><a class="ar-btn" href="' + esc((B && B.brand && B.brand.store) || "https://aexperiences.studio/store.html") + '" target="_blank" rel="noopener">See the plans</a></div>') +
+        card("Talk to a person", '<p class="ar-note">The manual is the fast answer. A person is the right one for billing, a bug, or anything about your data. Write <b>ae@aexpos.com</b> — it reaches Accelerated Experiences LLC directly.</p>' +
+          '<div class="ar-two"><a class="ar-btn ar-pri" href="mailto:ae@aexpos.com?subject=' + encodeURIComponent((B && B.brand ? B.brand.name : "OS") + " question") + '">Email support</a><a class="ar-btn" href="' + esc((B && B.brand && B.brand.store) || "https://aexpos.com/store.html") + '" target="_blank" rel="noopener">See the plans</a></div>') +
         '<p class="ar-foot">Nothing in this manual is legal, tax, clinical or financial advice.</p>';
     },
     click: function (b) { return false; },

@@ -613,7 +613,7 @@
   }
 
   function footer() {
-    return '<div class="bs-foot" role="contentinfo"><a class="bs-co" href="https://aexperiences.studio/"><img src="' + attr(C.brand.aeMark) + '" alt="" width="40" height="40"><span>accelerated experiences</span></a></div>';
+    return '<div class="bs-foot" role="contentinfo"><a class="bs-co" href="https://aexpos.com/"><img src="' + attr(C.brand.aeMark) + '" alt="" width="40" height="40"><span>accelerated experiences</span></a></div>';
   }
 
   /* ---------------- the floor plan (home) ---------------- */

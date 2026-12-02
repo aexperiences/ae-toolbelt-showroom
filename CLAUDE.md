@@ -1,7 +1,7 @@
 # Toolbelt OS — read before anything else
 
 This is one of the business operating systems of **Accelerated Experiences LLC**, served at
-`aexperiences.studio/apps/<id>/`. Every Claude session that opens it follows these, every time:
+`aexpos.com/apps/<id>/`. Every Claude session that opens it follows these, every time:
 
 1. **The rules live in the hub:** `aexperiences/aehub` → `system-sot.md` (the Constitution). Load it first.
 2. **THE SKEPTIC MACHINE runs before every close-out log** (Constitution Art. XXVI, The Ten #13): `aehub/machines/skeptic/`.
