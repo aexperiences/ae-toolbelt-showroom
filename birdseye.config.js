@@ -120,13 +120,15 @@
     ".tb-mod span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
     ".tb-mod.on{background:var(--bs-red);border-color:var(--bs-red);color:#fff8ee;box-shadow:0 10px 24px -14px var(--bs-red2)}.tb-mod.on i{color:#fff8ee}"+
     ".tb-mod:active{transform:scale(.97)}"+
+    ".tb-watch{display:flex;align-items:center;gap:8px;margin:8px 4px 2px;font:700 13.5px/1.2 var(--bs-sans);color:var(--bs-red2);text-decoration:none}.tb-watch i{font-style:normal;font-size:11px}"+
     "@media (max-width:560px){.tb-mods{padding:7px 6px}.tb-mods>div{gap:4px}.tb-mod{flex-direction:column;gap:4px;padding:8px 1px;font-size:11px;letter-spacing:-.01em}.tb-mod i{font-size:15px}}";
   document.head.appendChild(css);
   function bar(){
     var S=TB(); if (!S || !S.TRADE_MODS) return null; var cur=mode();
     var d=document.createElement("div"); d.className="tb-mods"; d.setAttribute("role","group"); d.setAttribute("aria-label","Trade module");
     d.innerHTML='<b>Trade module</b><div>'+MODS.map(function(k){ var m=S.TRADE_MODS[k];
-      return '<button type="button" class="tb-mod'+(k===cur?' on':'')+'" data-mod="'+k+'" aria-pressed="'+(k===cur)+'" style="--tc:'+m.color+'"><i aria-hidden="true">'+m.ic+'</i><span>'+S.esc(m.name)+'</span></button>'; }).join("")+'</div>';
+      return '<button type="button" class="tb-mod'+(k===cur?' on':'')+'" data-mod="'+k+'" aria-pressed="'+(k===cur)+'" style="--tc:'+m.color+'"><i aria-hidden="true">'+m.ic+'</i><span>'+S.esc(m.name)+'</span></button>'; }).join("")+'</div>'+
+      (cur==="restoration" ? '<a class="tb-watch" href="walkthrough.html"><i aria-hidden="true">&#9654;</i> Watch the restoration walkthrough</a>' : '');
     d.addEventListener("click", function(ev){ var b=ev.target.closest && ev.target.closest("[data-mod]"); if (!b) return;
       var k=b.getAttribute("data-mod"); if (k===mode()) return; S.setTradeMode(k); location.reload(); });
     return d;

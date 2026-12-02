@@ -2,5 +2,8 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/:page([a-z0-9-]+)", "destination": "/:page.html" }
+  ],
+  "headers": [
+    { "source": "/media/(.*)", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "public, max-age=3600" } ] }
   ]
 }
