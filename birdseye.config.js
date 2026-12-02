@@ -20,8 +20,8 @@
     defaultSeat: "owner",
     seats: {"owner": {"label": "Owner", "sees": "*", "plan": ["switchboard", "dispatch", "field", "licences", "estimates", "plans", "money", "books"], "small": ["approvals", "masterlist", "law", "hr"], "dock": ["dispatch", "estimates", "fleetview", "money"], "dockWide": ["switchboard", "dispatch", "fleetview", "timeclock", "estimates", "measure", "plans", "reviews", "money", "books"], "prime": {"label": "Run today's board", "href": "dispatch.html", "room": "dispatch"}, "money": true}, "office": {"label": "Office (dispatch)", "sees": ["calendar", "contacts", "connect", "masterlist", "records", "approvals", "switchboard", "book", "mail", "dispatch", "field", "timeclock", "worksheets", "checkpoints", "licences", "fleetview", "estimates", "reviews", "measure", "plans", "referrals", "portal", "sign", "documents", "money", "aimos", "hr", "law", "it", "manual", "skins", "trades", "drying", "table", "claims", "equipment", "moldradon", "packout", "oncall"], "plan": ["switchboard", "book", "mail", "dispatch", "fleetview", "estimates", "plans", "money"], "small": ["field", "sign", "hr", "it"], "dock": ["switchboard", "dispatch", "estimates", "timeclock"], "dockWide": ["switchboard", "book", "mail", "dispatch", "fleetview", "timeclock", "estimates", "measure", "reviews", "money"], "prime": {"label": "Book a call onto the board", "href": "switchboard.html", "room": "switchboard"}, "money": true}, "crewlead": {"label": "Crew lead", "sees": ["calendar", "contacts", "connect", "masterlist", "records", "approvals", "dispatch", "field", "timeclock", "worksheets", "checkpoints", "licences", "truck", "fleetview", "reviews", "measure", "documents", "sign", "aimos", "hr", "manual", "skins", "drying", "table", "equipment", "moldradon", "packout", "oncall"], "plan": ["dispatch", "timeclock", "field", "worksheets", "checkpoints", "truck", "licences", "fleetview", "calendar"], "small": ["approvals", "sign", "documents", "masterlist"], "dock": ["dispatch", "timeclock", "field", "worksheets"], "dockWide": ["dispatch", "timeclock", "field", "worksheets", "checkpoints", "truck", "fleetview", "measure", "reviews", "calendar"], "prime": {"label": "Close out a worksheet", "href": "worksheets.html", "room": "worksheets"}, "money": false}, "tech": {"label": "Technician", "sees": ["calendar", "contacts", "connect", "masterlist", "records", "approvals", "dispatch", "field", "timeclock", "worksheets", "checkpoints", "truck", "sign", "documents", "aimos", "manual", "skins", "measure", "drying", "equipment", "packout", "oncall"], "plan": ["field", "timeclock", "dispatch", "worksheets", "checkpoints", "truck", "sign", "calendar", "contacts"], "small": ["approvals", "documents", "masterlist", "connect"], "dock": ["field", "timeclock", "worksheets", "truck"], "dockWide": ["field", "timeclock", "dispatch", "worksheets", "checkpoints", "truck", "measure", "sign", "calendar", "contacts"], "prime": {"label": "Arrive at the next job", "href": "field.html", "room": "field"}, "money": false}},
     figures: {
-    "dispatch": { money: false, source: "jobs[date=today], status=OPEN", fn: function(E,D,H,S){ return ([H.cnt(D.jobs, j => j.date === H.day(E)), 'on the board today · ' + H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'OPEN') + ' unassigned']); } },
-    "field": { money: false, source: "jobs[date=today, status=On site]", fn: function(E,D,H,S){ return ([H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'On site'), (H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'On site') === 1 ? 'tech' : 'techs') + ' on site now']); } },
+    "dispatch": { money: false, source: "jobs[date=today], status=OPEN", fn: function(E,D,H,S){ return ([H.cnt(E.modeJobs(), j => j.date === H.day(E)), 'on the board today · ' + H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'OPEN') + ' unassigned']); } },
+    "field": { money: false, source: "jobs[date=today, status=On site]", fn: function(E,D,H,S){ return ([H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'On site'), (H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'On site') === 1 ? 'tech' : 'techs') + ' on site now']); } },
     "worksheets": { money: false, source: "permitGaps() ← jobs needing permitNo", fn: function(E,D,H,S){ return ([E.permitGaps().length, 'permit gap{s} on closed work']); } },
     "checkpoints": { money: false, source: "checkExceptions() ← jobs[].checkpoints", fn: function(E,D,H,S){ return ([E.checkExceptions().length, 'checkpoint exception{s}']); } },
     "licences": { money: false, source: "cannotDispatch() ← techs[].lic expiry", fn: function(E,D,H,S){ return ([E.cannotDispatch().length, (E.cannotDispatch().length === 1 ? 'tech' : 'techs') + ' blocked by a license']); } },
@@ -48,7 +48,7 @@
     "measure": { money: false, source: "measures ← Measure", fn: function(E,D,H,S){ return ([H.cnt(E.measures()), 'saved measurements']); } },
     "reviews": { money: false, source: "jobs[Closed, last 30 days, not asked] ← Reviews", fn: function(E,D,H,S){ return ([H.cnt(E.reviewQueue(30)), 'waiting to be asked']); } }
     },
-    center: function(E,D,H,S){ return (({ big: H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'On site') + ' ON SITE', line: H.n(H.cnt(D.jobs, j => j.date === H.day(E)), 'job') + ' today · ' + H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'OPEN') + ' unassigned', tone: H.cnt(D.jobs, j => j.date === H.day(E) && j.status === 'OPEN') ? 'warn' : 'ok' })); },
+    center: function(E,D,H,S){ return (({ big: H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'On site') + ' ON SITE', line: H.n(H.cnt(E.modeJobs(), j => j.date === H.day(E)), 'job') + ' today · ' + H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'OPEN') + ' unassigned', tone: H.cnt(E.modeJobs(), j => j.date === H.day(E) && j.status === 'OPEN') ? 'warn' : 'ok' })); },
     needs: function(E,D,H,S){ return (E.kpis().filter(k => k.band === 'bad' || k.band === 'watch').filter(k => S.money || !/margin|cost|booked|closed|estimate|callback/i.test(k.k)).map(k => [k.band === 'bad' ? 'bad' : 'warn', (k.k + ': ' + k.v + ' · ' + k.n + (k.k === 'Unassigned' ? ' this week' : '')).replace(/(\d+) ([a-z]+)\(s\)/gi, (m, c, w) => c + ' ' + w + (c === '1' ? '' : 's')), ({ 'Dispatched unlicensed': 'licences', 'Permit gaps': 'worksheets', 'Callback cost': 'books', 'Callback rate': 'books', 'Unassigned': 'dispatch', 'Proof clean': 'field', 'Second-trip risk': 'truck', 'Overtime': 'money', 'Techs on the road': 'licences', 'Gross margin': 'books' })[k.k] || 'dispatch'])); },
     bus: function(E,D,H,S){ return (D.calls.filter(c => c.status !== 'ringing' || true).map(c => [String(c.when || '').replace(/^T\s*/, ''), (c.name || c.from) + ' called · ' + c.status + (c.reason ? ' · ' + c.reason : '')]).concat(D.jobs.filter(j => j.date === H.day(E) && (j.status === 'On site' || j.status === 'Closed')).map(j => [H.hm(j.start), (E.techName(j.techId) || 'A tech') + ' · ' + j.status.toLowerCase() + ' · ' + ((E.customerById(j.customerId) || {}).name || 'customer') + ' · ' + j.task]))); },
     glance: function(E,D,H,S){ return {
@@ -61,10 +61,77 @@
       ],
       sections: [
         { title: "Who is working", empty: "Nobody is dispatched today.", right: "", rows: T(function(){ return (D.techs.filter(t => H.cnt(D.jobs, j => j.date === H.day(E) && j.techId === t.id)).map(t => { var mine = D.jobs.filter(j => j.date === H.day(E) && j.techId === t.id), on = mine.filter(j => j.status === 'On site')[0]; return ['field', t.name, t.trade + ' · ' + t.truck + ' · ' + H.n(mine.length, 'job') + ' today' + (on ? ' · on site at ' + ((E.customerById(on.customerId) || {}).name || 'a job') : '')]; })); }) || [] },
-        { title: "The board, job by job", empty: "Nothing on the board today.", right: "", rows: T(function(){ return (D.jobs.filter(j => j.date === H.day(E)).sort((a, b) => a.start < b.start ? -1 : 1).map(j => ['dispatch', H.hm(j.start), ((E.customerById(j.customerId) || {}).name || 'Customer') + ' · ' + j.trade + ' · ' + j.status + (j.techId ? ' · ' + E.techName(j.techId) : '')])); }) || [] },
+        { title: "The board, job by job", empty: "Nothing on the board today.", right: "", rows: T(function(){ return (E.modeJobs().filter(j => j.date === H.day(E)).sort((a, b) => a.start < b.start ? -1 : 1).map(j => ['dispatch', H.hm(j.start), ((E.customerById(j.customerId) || {}).name || 'Customer') + ' · ' + j.trade + ' · ' + j.status + (j.techId ? ' · ' + E.techName(j.techId) : '')])); }) || [] },
         { title: "Everything going on", empty: "", right: "", rows: T(function(){ return ([['switchboard', 'Phones', H.cnt(D.calls, c => c.status === 'ringing') + ' ringing · ' + H.cnt(D.calls, c => c.status === 'callback') + ' to call back'], ['licences', 'Licenses', E.cannotDispatch().length + ' techs blocked from dispatch'], ['worksheets', 'Permits', E.permitGaps().length + ' closed jobs missing a permit number'], ['truck', 'Truck stock', E.secondTripRisk(E.thisWeek()).length + ' jobs where the truck is missing a part'], ['plans', 'Service plans', D.memberships.length + ' members on a plan'], ['recruiting', 'Hiring', H.cnt(D.applicants, a => a.stage === 'Applied') + ' new applicants']]); }) || [] }
       ]
     }; },
     helper: { name: "Brian", role: "Your right hand · say it, he lines it up, you tap Do it", hello: "Tell Brian what you need: clock someone in, put a tech on a job, draft an estimate, ask for reviews.", ask: function(E,D,H,q){ return (E.askManual(q)); }, panel: function(el,E,H){ return (E.brian(el)); } }
   };
+})();
+
+/* THE FOUR MODULES ON THE HOME (Dec 2 2026, Anthony: "update the toolbelt showroom to have all 4 modules.
+   Have it default to Restoration."). HVAC, Plumbing, Electrical and Restoration sit as a switch on the
+   Birdseye home. The engine's Trade Switch does the work (Toolbelt.setTradeMode); this only puts the switch
+   where the owner lands, gives the restoration rooms their live figures, and lays the floor plan and the dock
+   out for the restoration shop when Restoration is on. Hand-added after convert.py — keep it on a re-run. */
+(function(){
+  var B = window.BIRDSEYE; if (!B) return;
+  function TB(){ return window.Toolbelt; }
+  function mode(){ try { return TB().tradeMode(); } catch (e) { return "restoration"; } }
+  var short = { drying:"Drying", claims:"Claims", equipment:"Gear", moldradon:"Mold", packout:"Pack-out", oncall:"24-Hour" };
+  (B.rooms || []).forEach(function(r){ if (short[r.k] && !r.short) r.short = short[r.k]; });
+
+  function wet(D){ var n=0; (D.drylogs||[]).forEach(function(w){ (w.rooms||[]).forEach(function(r){ var l=r.readings||[]; if (l.length && l[l.length-1] > r.goal) n++; }); }); return n; }
+  var F = B.figures = B.figures || {};
+  F.drying = { money:false, source:"drylogs[].rooms[].readings vs goal", fn:function(E,D,H){ var w=wet(D); return [(D.drylogs||[]).length, 'job{s} drying · ' + w + (w===1?' room':' rooms') + ' still wet']; } };
+  F.claims = { money:false, source:"claims[].docs", fn:function(E,D,H){ return [H.cnt(D.claims||[], function(c){ return Object.keys(c.docs||{}).some(function(k){ return !c.docs[k]; }); }), 'claim{s} missing paperwork']; } };
+  F.equipment = { money:false, source:"equipment[].job", fn:function(E,D,H){ var e=D.equipment||[], out=H.cnt(e, function(u){ return !!u.job; }); return [out, (out===1?'unit':'units') + ' out on jobs · ' + (e.length-out) + ' on the shelf']; } };
+  F.moldradon = { money:false, source:"mold[], radon[].level", fn:function(E,D,H){ var r=H.cnt(D.radon||[], function(x){ return x.level >= 4; }); return [(D.mold||[]).length, 'mold job{s} · ' + r + ' radon over 4.0']; } };
+  F.packout = { money:false, source:"packout[].boxes[].n", fn:function(E,D,H){ var n=0; (D.packout||[]).forEach(function(p){ (p.boxes||[]).forEach(function(b){ n += b.n||0; }); }); return [n, '{box|boxes} in storage']; } };
+  F.oncall = { money:false, source:"oncall.rota", fn:function(E,D,H){ var t=H.day(E), o=D.oncall||{}, r=(o.rota||[]).filter(function(x){ return x.from<=t && t<=x.to; })[0];
+    return r ? [String(E.techName(r.who)||"").split(" ")[0], 'on call tonight'] : ['', 'nobody on the rota tonight']; } };
+
+  var REST = {
+    owner:    { plan:["oncall","dispatch","drying","claims","equipment","moldradon","packout","money"], small:["field","estimates","licences","approvals"],
+                dock:["dispatch","drying","claims","money"], dockWide:["oncall","dispatch","fleetview","timeclock","drying","claims","equipment","moldradon","money","books"],
+                prime:{ label:"Read today's drying log", href:"drying.html", room:"drying" } },
+    office:   { plan:["oncall","switchboard","dispatch","drying","claims","estimates","packout","money"], small:["field","sign","hr","it"],
+                dock:["oncall","dispatch","claims","timeclock"], dockWide:["oncall","switchboard","book","mail","dispatch","fleetview","timeclock","claims","estimates","money"],
+                prime:{ label:"Take a 24-hour call", href:"oncall.html", room:"oncall" } },
+    crewlead: { plan:["dispatch","timeclock","field","drying","equipment","moldradon","packout","oncall"], small:["approvals","sign","documents","masterlist"],
+                dock:["dispatch","timeclock","field","drying"], dockWide:["dispatch","timeclock","field","drying","equipment","moldradon","packout","oncall","fleetview","calendar"],
+                prime:{ label:"Read today's drying log", href:"drying.html", room:"drying" } },
+    tech:     { plan:["field","timeclock","drying","equipment","dispatch","packout","sign","oncall"], small:["approvals","documents","masterlist","connect"],
+                dock:["field","timeclock","drying","equipment"], dockWide:["field","timeclock","drying","equipment","dispatch","packout","sign","oncall","calendar","contacts"],
+                prime:{ label:"Take today's readings", href:"drying.html", room:"drying" } }
+  };
+  Object.keys(REST).forEach(function(sk){ var s=B.seats[sk]; if (!s) return;
+    ["plan","small","dock","dockWide","prime"].forEach(function(f){ var house=s[f];
+      Object.defineProperty(s, f, { configurable:true, enumerable:true, get:function(){ return mode()==="restoration" ? REST[sk][f] : house; } }); }); });
+
+  /* the switch itself, under the house name on the home */
+  var MODS = ["hvac","plumbing","electrical","restoration"];
+  var css = document.createElement("style");
+  css.textContent = ".tb-mods{margin:2px 0 10px;padding:8px;border:1px solid var(--bs-rule);border-radius:14px;background:var(--bs-card);box-shadow:var(--bs-shadow)}"+
+    ".tb-mods>b{display:block;margin:0 4px 7px;font:800 10px/1 var(--bs-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--bs-mut)}"+
+    ".tb-mods>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}"+
+    ".tb-mod{appearance:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 6px;border-radius:10px;border:1px solid var(--bs-rule);background:var(--bs-paper);color:var(--bs-ink);font:400 17px/1 var(--bs-serif);text-transform:uppercase;letter-spacing:.02em;transition:transform .25s var(--bs-spring)}"+
+    ".tb-mod i{font-style:normal;font-family:var(--bs-sans);color:var(--tc)}"+
+    ".tb-mod span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+    ".tb-mod.on{background:var(--bs-red);border-color:var(--bs-red);color:#fff8ee;box-shadow:0 10px 24px -14px var(--bs-red2)}.tb-mod.on i{color:#fff8ee}"+
+    ".tb-mod:active{transform:scale(.97)}"+
+    "@media (max-width:560px){.tb-mod{flex-direction:column;gap:4px;padding:8px 2px;font-size:12.5px;letter-spacing:0}.tb-mod i{font-size:15px}}";
+  document.head.appendChild(css);
+  function bar(){
+    var S=TB(); if (!S || !S.TRADE_MODS) return null; var cur=mode();
+    var d=document.createElement("div"); d.className="tb-mods"; d.setAttribute("role","group"); d.setAttribute("aria-label","Trade module");
+    d.innerHTML='<b>Trade module</b><div>'+MODS.map(function(k){ var m=S.TRADE_MODS[k];
+      return '<button type="button" class="tb-mod'+(k===cur?' on':'')+'" data-mod="'+k+'" aria-pressed="'+(k===cur)+'" style="--tc:'+m.color+'"><i aria-hidden="true">'+m.ic+'</i><span>'+S.esc(m.name)+'</span></button>'; }).join("")+'</div>';
+    d.addEventListener("click", function(ev){ var b=ev.target.closest && ev.target.closest("[data-mod]"); if (!b) return;
+      var k=b.getAttribute("data-mod"); if (k===mode()) return; S.setTradeMode(k); location.reload(); });
+    return d;
+  }
+  function place(){ var h=document.getElementById("bsHome"); if (!h || h.querySelector(".tb-mods")) return;
+    var b=bar(); if (!b) return; var top=h.querySelector(".bs-eyetop"); if (top && top.nextSibling) h.insertBefore(b, top.nextSibling); else h.insertBefore(b, h.firstChild); }
+  new MutationObserver(place).observe(document.documentElement, { childList:true, subtree:true });
 })();

@@ -167,7 +167,9 @@
   };
   var TRADE_ORDER = ["all","hvac","plumbing","electrical","restoration"];
   function tradeMods(){ return TRADE_ORDER.map(function(k){ return TRADE_MODS[k]; }); }
-  function tradeMode(){ var k=db().tradeMode; return TRADE_MODS[k] ? k : "all"; }
+  /* Dec 2 2026, Anthony: "update the toolbelt showroom to have all 4 modules. Have it default to Restoration."
+     A book that never picked a trade opens on Restoration. */
+  function tradeMode(){ var k=db().tradeMode; return TRADE_MODS[k] ? k : "restoration"; }
   function tradeMod(){ return TRADE_MODS[tradeMode()]; }
   function setTradeMode(k){ if(!TRADE_MODS[k]) return db(); return save(function(d){ d.tradeMode=k;
     (d.bus=d.bus||[]).push({ stamp:iso(TODAY), from:"Owner", to:"Shop", body:"Trade switched to "+TRADE_MODS[k].name+"." }); }); }
