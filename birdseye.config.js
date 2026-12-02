@@ -120,7 +120,7 @@
     ".tb-mod span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
     ".tb-mod.on{background:var(--bs-red);border-color:var(--bs-red);color:#fff8ee;box-shadow:0 10px 24px -14px var(--bs-red2)}.tb-mod.on i{color:#fff8ee}"+
     ".tb-mod:active{transform:scale(.97)}"+
-    "@media (max-width:560px){.tb-mod{flex-direction:column;gap:4px;padding:8px 2px;font-size:12.5px;letter-spacing:0}.tb-mod i{font-size:15px}}";
+    "@media (max-width:560px){.tb-mods{padding:7px 6px}.tb-mods>div{gap:4px}.tb-mod{flex-direction:column;gap:4px;padding:8px 1px;font-size:11px;letter-spacing:-.01em}.tb-mod i{font-size:15px}}";
   document.head.appendChild(css);
   function bar(){
     var S=TB(); if (!S || !S.TRADE_MODS) return null; var cur=mode();
