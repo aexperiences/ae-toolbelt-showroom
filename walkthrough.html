@@ -3,33 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Toolbelt OS — the restoration walkthrough</title>
-<meta name="description" content="A walk through Toolbelt OS with the Restoration module on: the 24-hour line, the drying log, the claim packet, equipment, mold, radon and pack-out, on a sample shop.">
+<title>Toolbelt OS · the restoration walkthrough</title>
+<meta name="description" content="A walk through Toolbelt OS with the Restoration module on: the 24 hour line, the drying log, the claim packet, equipment, mold, radon and pack-out, on a sample shop. Restoration shops can sign up for updates.">
 <link rel="icon" href="Toolbelt_OS.png">
-<meta name="theme-color" content="#f8f3ea">
+<meta name="theme-color" content="#f7f0df">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--paper:#f8f3ea;--card:#fffdf8;--ink:#1e1813;--ink2:#54493f;--mut:#8a7d70;--rule:#e8dccb;--red:#a8312a;--red2:#87241f}
+  :root{--paper:#f7f0df;--card:#fffcf6;--ink:#241417;--ink2:#54443f;--mut:#86776c;--rule:#e6d9bf;--red:#c8102e;--red2:#5a0517;--gold:#c99a3a}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 48px}
   .top{display:flex;gap:16px;align-items:center;margin-bottom:20px}
   .top img{width:60px;height:60px;border-radius:14px;flex:none}
-  h1{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.01em}
-  .top p{margin:3px 0 0;color:var(--mut);font-size:14px}
-  .frame{background:#000;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(40,28,16,.5);border:1px solid var(--rule)}
+  h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0}
+  h1{margin:0;font-size:32px;line-height:1.1}
+  .top p{margin:4px 0 0;color:var(--mut);font-size:14px}
+  .frame{background:#000;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(40,20,16,.5);border:1px solid var(--rule)}
   video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
   .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-  .btn{display:inline-flex;align-items:center;padding:11px 18px;border-radius:11px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
-  .btn.p{background:var(--red);border-color:var(--red);color:#fff8ee}
+  .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:11px;font:700 15px/1.2 Manrope,system-ui,sans-serif;text-decoration:none;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+  .btn.p{background:var(--red);border-color:var(--red);color:#fffcf6}
+  .btn.p:hover{background:var(--red2);border-color:var(--red2)}
+  .btn[disabled]{opacity:.6;cursor:default}
   .note{margin-top:18px;color:var(--ink2);font-size:14.5px;max-width:70ch}
+  .banner{display:none;margin:0 0 18px;padding:14px 16px;border-radius:12px;background:#eef6ee;border:1px solid #b9d8bd;color:#1f4a28;font-weight:600}
+  .banner.on{display:block}
+
+  .join{margin-top:34px;background:var(--card);border:1px solid var(--rule);border-top:4px solid var(--gold);border-radius:16px;padding:24px 20px;display:grid;grid-template-columns:1fr;gap:22px}
+  @media (min-width:860px){.join{grid-template-columns:1fr 1fr;gap:34px;padding:30px}}
+  .kick{margin:0 0 6px;color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .join h2{margin:0 0 10px;font-size:34px;line-height:1.08}
+  .join p{margin:0 0 12px;color:var(--ink2)}
+  .list{margin:0;padding:0;list-style:none}
+  .list li{position:relative;padding-left:20px;margin:6px 0;color:var(--ink2)}
+  .list li:before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  form{display:grid;gap:12px}
+  form[hidden]{display:none}
+  label.f{display:grid;gap:5px;font-weight:700;font-size:14px}
+  input[type=text],input[type=email]{width:100%;font:500 16px/1.3 Manrope,system-ui,sans-serif;padding:12px 13px;border:1px solid #d8c9aa;border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:var(--ink);line-height:1.45}
+  .consent input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--red)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .small{font-size:13px;color:var(--mut);margin:0}
+  .small a{color:var(--ink2)}
+  .msg{display:none;padding:12px 14px;border-radius:10px;font-weight:600;font-size:14.5px}
+  .msg.err{display:block;background:#fbeceb;border:1px solid #efc2bd;color:#7a1a14}
+  .msg.ok{display:block;background:#eef6ee;border:1px solid #b9d8bd;color:#1f4a28}
+  .soon{color:var(--ink2);font-weight:600}
+  .foot{margin-top:28px;color:var(--mut);font-size:13px}
+  .nowrap{white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="banner" id="confirmed" role="status">You are confirmed. Thanks, you are on the Toolbelt OS restoration list.</div>
   <div class="top"><img src="Toolbelt_OS.png" alt=""><div><h1>Toolbelt OS · the restoration walkthrough</h1><p>Water, flood, mold, fire and radon · Roz, Brian, Big Sean and Vinny walk the shop</p></div></div>
   <div class="frame"><video controls playsinline preload="metadata" poster="media/restoration-walkthrough.jpg" src="media/restoration-walkthrough-v2.mp4"></video></div>
-  <div class="row"><a class="btn p" href="dashboard.html">Walk in and use it</a><a class="btn" href="https://aexperiences.studio/store.html#toolbelt">See the price</a></div>
+  <div class="row"><a class="btn p" href="#join">Get the restoration updates</a><a class="btn" href="dashboard.html">Walk in and use it</a><a class="btn" href="https://aexpos.com/store.html#toolbelt">See the price</a></div>
   <p class="note">Every screen in the film is the live showroom on a sample shop, Selkirk Mechanical, LLC. Every name and number is sample data.</p>
+
+  <section class="join" id="join" aria-labelledby="join-h">
+    <div>
+      <p class="kick">For restoration shops</p>
+      <h2 id="join-h">Run the whole job from one place</h2>
+      <p>Toolbelt OS keeps a water, fire or mold job together from the first call to the final check.</p>
+      <ul class="list">
+        <li>The 24 hour line and dispatch</li>
+        <li>Drying logs and moisture readings</li>
+        <li>The claim packet, ready for the adjuster</li>
+        <li>Equipment, mold, radon and pack-out</li>
+      </ul>
+      <p style="margin-top:14px">Want to hear more? Leave your name and we will email you what is new and how to get your shop on it.</p>
+    </div>
+    <div>
+      <form id="f" novalidate>
+        <label class="f">Your name<input type="text" name="fullname" autocomplete="name" maxlength="80" required></label>
+        <label class="f">Company<input type="text" name="company" autocomplete="organization" maxlength="120" required></label>
+        <label class="f">Email<input type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required></label>
+        <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input type="checkbox" name="consent" required><span>Yes, email me about Toolbelt OS for restoration shops. I can unsubscribe anytime with one click.</span></label>
+        <button class="btn p" type="submit" id="go">Sign me up</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <p class="small">We send one email to confirm. You are not on the list until you click the link in it. We never sell or share your address. <a href="https://aexpos.com/privacy.html">Privacy</a></p>
+      </form>
+      <p class="soon" id="soon" hidden>Sign-ups open soon. Please check back.</p>
+    </div>
+  </section>
+  <p class="foot">Accelerated Experiences LLC · <span class="nowrap">Post Falls, Idaho</span> · <span class="nowrap">208-210-1990</span></p>
 </div>
+<script>
+(function(){
+  var API = /(^|\.)aexpos\.com$/.test(location.hostname) ? '/api/restoration-signup' : 'https://aexpos.com/api/restoration-signup';
+  var f = document.getElementById('f'), el = f.elements, go = document.getElementById('go'), msg = document.getElementById('msg');
+  if (/[?&]confirmed=1(&|$)/.test(location.search)) document.getElementById('confirmed').classList.add('on');
+  function say(kind, text){ msg.className = 'msg ' + kind; msg.textContent = text; }
+  fetch(API, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+    if (!d || !d.ready) { if (/[?&]look=1(&|$)/.test(location.search)) return; f.hidden = true; document.getElementById('soon').hidden = false; }
+  }).catch(function(){});
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = el.fullname.value.trim(), company = el.company.value.trim(), email = el.email.value.trim();
+    if (!name || !company) return say('err', 'Please add your name and your company.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return say('err', 'That email does not look right. Please check it.');
+    if (!el.consent.checked) return say('err', 'Please tick the box so we know you want the email.');
+    go.disabled = true; go.textContent = 'Sending';
+    fetch(API, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({name:name, company:company, email:email, consent:true, website:el.website.value})})
+      .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
+      .then(function(d){
+        if (d && d.ok) { Array.prototype.forEach.call(f.querySelectorAll('input,button'), function(x){ x.disabled = true; }); go.textContent = 'Sent'; say('ok', 'Check your email. Click the confirm link and you are on the list.'); }
+        else { go.disabled = false; go.textContent = 'Sign me up'; say('err', (d && d.message) || 'Something went wrong on our side. Please try again in a minute.'); }
+      })
+      .catch(function(){ go.disabled = false; go.textContent = 'Sign me up'; say('err', 'Something went wrong on our side. Please try again in a minute.'); });
+  });
+})();
+</script>
 </body>
 </html>
