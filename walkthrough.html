@@ -99,9 +99,11 @@
   var f = document.getElementById('f'), el = f.elements, go = document.getElementById('go'), msg = document.getElementById('msg');
   if (/[?&]confirmed=1(&|$)/.test(location.search)) document.getElementById('confirmed').classList.add('on');
   function say(kind, text){ msg.className = 'msg ' + kind; msg.textContent = text; }
+  // Fail safe: unless the sign-up door answers ready, show "open soon" instead of a form that can't send.
+  function notYet(){ if (/[?&]look=1(&|$)/.test(location.search)) return; f.hidden = true; document.getElementById('soon').hidden = false; }
   fetch(API, {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-    if (!d || !d.ready) { if (/[?&]look=1(&|$)/.test(location.search)) return; f.hidden = true; document.getElementById('soon').hidden = false; }
-  }).catch(function(){});
+    if (!d || !d.ready) notYet();
+  }).catch(notYet);
   f.addEventListener('submit', function(e){
     e.preventDefault();
     var name = el.fullname.value.trim(), company = el.company.value.trim(), email = el.email.value.trim();
