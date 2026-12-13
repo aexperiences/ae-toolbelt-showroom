@@ -178,3 +178,53 @@
   (B.rooms || []).forEach(function(r){ if (r.wing && !B.wings.some(function(w){ return w.k === r.wing; }))
     B.wings.push({ k: r.wing, name: r.wing.replace(/-/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); }) }); });
 })();
+
+/* TOOLBELT AOS LOOKOUT V3 (Lane AOS Lookout, Dec 13 2026). Anthony, Dec 13 2026, 12:54 AM: "Everything we make from now on needs to be
+   built with birds eye, and look out and function like this and be able to go back to anything ... I'm really concentrating on tool
+   belt for one ... Everything else gets built like mine with the newest Birdseye version all departments included in More ... and
+   also with the newest version of Lookout 3.0 just like mine". His Dec 8 name rule: "whatever AOS systems we upgrade to it will
+   start with their name (Toolbelt AOS Lookout V2.0)", now V3. Supersedes "Lookout is off in this system" (Dec 1 2026).
+   PLUMBER: like his office. A phone opens on Birdseye and a computer on Lookout until the person picks; the Birdseye | Lookout
+   switch is on the top bar of both. Lookout: the department windows down both sides, the apps across the top, the "What is
+   moving" line, and every room opens as a window you can move, size, maximize, snap and minimize (a phone fills the screen with it).
+   More lists every room under its department. A home-screen app opened after a swipe-close starts fresh on Birdseye.
+   GEEK SQUAD: everything comes from the one engine at aexpos.com/birdseye/ (the shell, ae-view-toggle, ae-lookout, ae-lookout-middle,
+   ae-soft-feel, ae-lookout-windows, ae-fresh-start), never a copy here. Icon sets stay this office's own (iconBase). */
+(function () {
+  var B = window.BIRDSEYE; if (!B) return;
+  var ENG = "https://aexpos.com/birdseye/";
+  B.iconBase = "birdseye/iconsets/";
+  B.nav = Object.assign({}, B.nav || {}, { middle: true, centerPads: true, foldAllTheWay: true });   /* the bar as it was (Nov 25 2026), now from the shared engine */
+  B.brand = Object.assign({}, B.brand, { deskName: "Lookout" });
+  B.viewToggle = { minWidth: 1000, phone: true, start: { phone: "plan", computer: "desktop", at: 761, since: "2026-12-13T06:00:00Z" } };
+  B.lookout = { tile: "bs-cell", colw: 420, minWidth: 1000, hide: "#bsKick",
+    logo: { light: "birdseye/os-icon.png", dark: "birdseye/os-icon.png" },
+    rail: [
+      { k: "mail", label: "Email", href: "mail.html", always: true },
+      { k: "calendar", label: "Calendar", href: "calendar.html" },
+      { k: "contacts", label: "Contacts", href: "contacts.html" },
+      { k: "masterlist", label: "Master List", href: "masterlist.html" },
+      { k: "records", label: "Records", href: "records.html" },
+      { k: "documents", label: "Documents", href: "documents.html" },
+      { k: "switchboard", label: "Phones", href: "switchboard.html" } ],
+    middle: { source: "toolbelt", calendar: { href: "calendar.html", label: "Our calendar", height: 720 } } };
+  function db() { try { return window.Toolbelt && window.Toolbelt.db ? window.Toolbelt.db() : null; } catch (e) { return null; } }
+  function est(stage) { return function () { var d = db(); return d && Array.isArray(d.estimates) ? d.estimates.filter(function (e) { return e.stage === stage; }).length : null; }; }
+  function jobs(status) { return function () { var d = db(); return d && Array.isArray(d.jobs) ? d.jobs.filter(function (j) { return j.status === status; }).length : null; }; }
+  B.softFeel = { keepBar: true, mark: false, phoneFold: true,
+    spine: [
+      { k: "ask", label: "Ask", room: "approvals", wait: "waiting on your yes", color: "#ddc98f" },
+      { k: "req", label: "Requested", room: "estimates", n: est("Requested"), wait: "estimates to write", one: "estimate to write", color: "#bccbdc" },
+      { k: "quote", label: "Quoted", room: "estimates", n: est("Quoted"), wait: "quotes out", one: "quote out", color: "#c6d4bb" },
+      { k: "sign", label: "Signing", room: "sign", wait: "out for signature", color: "#dccab0" },
+      { k: "sched", label: "Scheduled", room: "dispatch", idle: true, n: jobs("Scheduled"), wait: "jobs scheduled", one: "job scheduled", color: "#b9cfca" },
+      { k: "site", label: "On site", room: "field", idle: true, wait: "techs on site", one: "tech on site", color: "#d7bdb2" } ] };
+  B.lookoutWindows = { name: "Toolbelt AOS Lookout V3", topName: "Lookout V3", only: true, minWidth: 1000, hide: ".crux-strip,#bsKick" };
+  var top = true; try { top = window.top === window; } catch (e) { top = false; }
+  if (!top) return;   /* a room inside a window is just the room */
+  function add(id, src) { if (document.getElementById(id)) return; var s = document.createElement("script"); s.id = id; s.src = ENG + src; s.async = false; (document.head || document.documentElement).appendChild(s); }
+  add("tbLookout", "ae-lookout.js?v=13");
+  add("tbLookoutMid", "ae-lookout-middle.js?v=13");
+  add("tbSoft", "ae-soft-feel.js?v=13");
+  add("tbLkWin", "ae-lookout-windows.js?v=13");
+})();

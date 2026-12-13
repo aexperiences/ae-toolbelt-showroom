@@ -3065,10 +3065,14 @@
 (function () {
   var G = window["Toolbelt"]; if (!G || typeof G.mount !== 'function' || G.__birdseye) return; G.__birdseye = true;
   var me = document.currentScript, base = me && me.src ? me.src.replace(/[^\/]*(\?.*)?$/, '') : '';
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'birdseye/birdseye.css'; document.head.appendChild(l);
+  /* ONE ENGINE (Anthony, Dec 13 2026, 12:54 AM: "Everything else gets built like mine with the newest Birdseye version ... I don't wanna do
+     double work"). Toolbelt loads the same Birdseye engine his own office runs, from aexpos.com/birdseye/, never a copy in this repo, so a
+     fix there reaches every AOS at once. Guard: aehub machines/ship-gate/aos-office-guard.cjs. */
+  var ENG = 'https://aexpos.com/birdseye/';
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ENG + 'birdseye.css?v=13'; document.head.appendChild(l);
   var ready = false, queue = [];
   function load(src, cb) { var s = document.createElement('script'); s.src = src; s.onload = cb; s.onerror = cb; document.head.appendChild(s); }
-  load(base + 'birdseye/birdseye-shell.js', function () { load(base + 'birdseye.config.js', function () { ready = true; queue.splice(0).forEach(function (f) { f(); }); }); });
+  load(ENG + 'ae-view-toggle.js?v=13', function () { load(ENG + 'birdseye-shell.js?v=13', function () { load(base + 'birdseye.config.js', function () { ready = true; queue.splice(0).forEach(function (f) { f(); }); }); }); });
   var legacyMount = G.mount;
   G.mount = function (o) {
     document.documentElement.classList.add('bs-on', 'bs-pending');
