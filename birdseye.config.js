@@ -196,7 +196,7 @@
   B.iconBase = "birdseye/iconsets/";
   B.nav = Object.assign({}, B.nav || {}, { middle: true, centerPads: true, foldAllTheWay: true });   /* the bar as it was (Nov 25 2026), now from the shared engine */
   B.brand = Object.assign({}, B.brand, { deskName: "Lookout" });
-  B.viewToggle = { minWidth: 1000, phone: true, start: { phone: "plan", computer: "desktop", at: 761, since: "2026-12-13T06:00:00Z" } };
+  B.viewToggle = { minWidth: 1000, phone: true, start: { phone: "plan", computer: "desktop", at: 761, since: "2026-12-13T00:00:00Z" } };
   B.lookout = { tile: "bs-cell", colw: 420, minWidth: 1000, hide: "#bsKick",
     logo: { light: "birdseye/os-icon.png", dark: "birdseye/os-icon.png" },
     rail: [
